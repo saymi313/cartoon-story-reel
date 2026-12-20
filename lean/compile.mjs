@@ -2,6 +2,7 @@
 // reel.json + audio/*.json -> src/timeline.*  : node compile.mjs timeline
 import fs from 'node:fs';
 import { footballErrors } from './football.mjs';
+import { storyErrors, FORMATS } from './story.mjs';
 const reel = JSON.parse(fs.readFileSync('reel.json', 'utf8'));
 const SETS = 'village tree room city street office classroom palace fort desert mountains sea space graveyard stadium lockerroom pressroom tunnel boardroom training podium pitch fans'.split(' ');
 const CAMS = 'close medium wide low high feet side orbit push over prop'.split(' ');
@@ -36,6 +37,7 @@ reel.lines.forEach((l, i) => {
   });
 });
 errs.push(...footballErrors(reel));
+errs.push(...storyErrors(reel));
 // retention rules (references/lean.md, "Script style"): a headline on frame one and a close-up to open on
 const head = (reel.headline || '').trim();
 if (!head) errs.push('add "headline": the conflict in 6 words or fewer, shown on the first frame');
@@ -87,6 +89,8 @@ const duration = +(vl.at(-1).t1 + 0.9).toFixed(2);
 shots.forEach((s, i) => { s.t1 = i + 1 < shots.length ? shots[i + 1].t0 : duration; if (s.t1 - s.t0 < 0.5) errs.push(`${s.name}: only ${(s.t1 - s.t0).toFixed(2)} s long, remove it or move its word`); });
 // an event must have time to play before the cut
 for (const s of shots) for (const e of [...s.actors, ...(s.props || [])]) if (e.at !== undefined) e.at = +Math.max(s.t0 + 0.05, Math.min(e.at, s.t1 - 0.75)).toFixed(3);
+const minDur = FORMATS[reel.format]?.min;
+if (minDur && !reel.long && duration < minDur - 1) errs.push(`too short: ${duration} s. A ${reel.format} story needs ${minDur}-35 s: add build-up lines`);
 if (duration > 40 && !reel.long) errs.push(`too long: ${duration} s. Cut to 25-35 s (set "long": true only if the user asked for a longer reel)`);
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 const tl = { headline: head, duration, shots, flashes, cast: reel.cast || {} };

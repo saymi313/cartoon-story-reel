@@ -53,6 +53,24 @@ Put `"gap": 0.25` after the first line and before the twist, 0.06 elsewhere. Sho
 Every reel has a `"headline"`: the conflict in 6 words or fewer, on screen from frame one. Line 1 opens on a close-up face.
 The first line is under 12 words and already the conflict: no greeting, no scene setting, no "today we".
 
+**Every reel sets `"format"` and every line its `"beat"`; the build checks them before the voice is made** (`lean/story.mjs`):
+
+| format | beats, in order (at least) | min length |
+|---|---|---|
+| `rules` | hook, sign x3, break, twist | 25 s |
+| `twist` | hook, setup x2, twist | 15 s |
+| `legend` | hook, legend, sign x2, reveal, twist | 25 s |
+| `trial` | hook, evidence x3, facts, verdict | 25 s |
+| `fact` | hook, why x3, twist, question | 25 s |
+| `whatif` | hook, step x3, catch, question | 25 s |
+
+**A complete story, always.** Write the whole story before writing shots, then read it aloud once:
+- Every line is a finished sentence. Never end a line on "—", "...", "isliye", "kyunki", "ki", "agar", "because", "and": the build rejects it.
+- The twist is said outright in plain words. The viewer must know what happened; only *why* may stay unexplained.
+- Suspense comes from the signs: each is something seen or heard, each worse than the last, with a time or a detail
+  ("3:07", "teesri baar", "paon ulte"). Give the viewer a reason to break the rule (a loved one's voice, a call for help).
+- One pause (`"gap": 0.25`) right before the twist line, then the twist, then stop. No moral, no "yaad rakhna" after it.
+
 **The Trial** (the default: any controversy, rumour, debate, mystery or "did this really happen")
 | Time | Beat | Example |
 |---|---|---|
@@ -114,8 +132,8 @@ Football topics: also read [football.md](football.md) (real players, coaches and
 
 ## reel.json
 ```json
-{ "title": "...", "headline": "UP TO 6 WORDS", "lang": "hinglish", "voice": "hm_omega", "speed": 1.2,
-  "lines": [ { "text": "Roman caption words", "tts": "देवनागरी (Hinglish only)", "gap": 0.06,
+{ "title": "...", "format": "rules", "headline": "UP TO 6 WORDS", "lang": "hinglish", "voice": "hm_omega", "speed": 1.2,
+  "lines": [ { "beat": "hook", "text": "Roman caption words", "tts": "देवनागरी (Hinglish only)", "gap": 0.06,
     "shots": [ { "set": "city", "mode": "night", "cam": "wide", "mood": "calm", "on": "ali",
                  "actors": [ { "who": "ali", "expr": "happy", "do": ["walk"], "face": "halfright", "x": 0, "z": 0 } ],
                  "props": [ { "p": "sign", "text": "8 MIN", "s": 1, "x": 0, "z": 0 } ], "fx": ["shake"], "sfx": ["riser"], "atmos": "snow", "shaft": true },
