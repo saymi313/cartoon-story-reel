@@ -105,3 +105,7 @@ timing have been tested in English and Hinglish; a full 60 s reel has not yet be
 
 Built on [three.js](https://threejs.org), [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx),
 [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [Playwright](https://playwright.dev) and ffmpeg.
+
+## License
+
+[MIT](LICENSE)
