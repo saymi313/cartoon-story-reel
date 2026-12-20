@@ -7,7 +7,7 @@ faces, crests, flags, football sets and `expr` on every shot. The build rejects 
 generic characters or leaves a named player or club off screen. For any other topic set `"football": false`.
 
 ## Token budget: keep it small
-Do not read engine sources, `style.md` or other references (except `football.md` for football reels). Do not spawn agents. Look at exactly one image per reel (`out/sheet.jpg`).
+Do not read engine sources, `style.md` or other references (except `football.md` for football reels and `topics.md` when choosing a topic). Do not spawn agents. Look at exactly one image per reel (`out/sheet.jpg`).
 This file has everything.
 
 ## First: one opening question (every time, before writing anything)
@@ -34,6 +34,7 @@ or another agent use its choice/question tool. Only if there is no such tool, sh
 5. Hand over `out/<slug>.mp4`.
 
 ## Topic research (before suggesting topics; do it without being asked)
+0. For horror, folk tales or history, read [topics.md](topics.md) first. If it was checked less than 30 days ago, suggest from it and skip the search.
 1. `python <skill>/lean/research.py horror folk history --lang hinglish --out <REEL_HOME>/research` (use `en`, or name only the niche
    the user wants). It reads view counts of YouTube short videos with yt-dlp, downloads nothing, and writes `research.json` and
    `dashboard.html`. Re-use a result less than 7 days old.
