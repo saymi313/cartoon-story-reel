@@ -19,6 +19,8 @@ In full mode too, ask language and narrator with selectable options first.
 
 Day or night is always decided from the script, never asked (see `references/lean.md`).
 
+Before every reel also ask, by selection, whether to use built-in characters, a saved one or a new one (see `references/characters.md`).
+
 ## 0. Read first
 `references/style.md` (the look), `references/script-formula.md` (the hook and the beats), `references/engine-api.md` (the code),
 `references/kokoro.md` (the voice), `references/sound.md` (better effects: use Earshot if it is installed, otherwise the built-in synth; do not install it without asking), `references/critique.md` (the review). Look at the pictures in `docs/` (the target look) with your own eyes before designing anything.

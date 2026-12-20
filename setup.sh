@@ -15,7 +15,7 @@ mkdir -p "$KIT" "$MODELS"
 [ -d "$KIT/venv" ] || "$BASE" -m venv "$KIT/venv"
 PY="$KIT/venv/bin/python"; [ -x "$PY" ] || PY="$KIT/venv/Scripts/python.exe"
 "$PY" -m pip install -q --upgrade pip
-"$PY" -m pip install -q kokoro-onnx soundfile numpy scipy faster-whisper
+"$PY" -m pip install -q kokoro-onnx soundfile numpy scipy pillow faster-whisper
 REL=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
 for f in kokoro-v1.0.onnx voices-v1.0.bin; do
   [ -s "$MODELS/$f" ] || { echo "downloading $f"; curl -L --fail -o "$MODELS/$f.part" "$REL/$f" && mv "$MODELS/$f.part" "$MODELS/$f"; }

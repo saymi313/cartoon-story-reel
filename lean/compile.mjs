@@ -13,6 +13,11 @@ const MODES = 'night day red warm'.split(' ');
 const ATMOS = 'dust fireflies rain snow embers'.split(' ');
 const MOODS = 'calm tension chase sad wonder dread triumph'.split(' ');
 const errs = [];
+// "cast": which built-in roles are drawn with the user's own characters (characters/<name>/, made by character.py)
+for (const [role, name] of Object.entries(reel.cast || {})) {
+  if (!WHO.includes(role)) errs.push(`cast: "${role}" is not one of ${WHO.join(' ')}`);
+  if (!fs.existsSync(`characters/${name}/rig.json`)) errs.push(`cast: no character "${name}" (ready: ${fs.existsSync('characters') ? fs.readdirSync('characters').join(' ') : 'none'})`);
+}
 const chk = (v, list, where) => { if (v !== undefined && !list.includes(v)) errs.push(`${where}: "${v}" is not one of ${list.join(' ')}`); };
 reel.lines.forEach((l, i) => {
   if (!l.text) errs.push(`line ${i + 1}: no text`);
@@ -72,7 +77,7 @@ shots.forEach((s, i) => { s.t1 = i + 1 < shots.length ? shots[i + 1].t0 : durati
 // an event must have time to play before the cut
 for (const s of shots) for (const e of [...s.actors, ...(s.props || [])]) if (e.at !== undefined) e.at = +Math.max(s.t0 + 0.05, Math.min(e.at, s.t1 - 0.75)).toFixed(3);
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
-const tl = { duration, shots, flashes };
+const tl = { duration, shots, flashes, cast: reel.cast || {} };
 fs.writeFileSync('src/timeline.json', JSON.stringify(tl));
 fs.writeFileSync('src/timeline.js', `export const TIMELINE = ${JSON.stringify(tl)};\n`);
 fs.writeFileSync('src/timing.js', `export const DURATION = ${duration};\nexport const CAPTIONS = ${JSON.stringify(captions)};\nexport const retime = () => CAPTIONS;\n`);

@@ -171,7 +171,12 @@ function renderShot(shot, t, target) {
   const bg = scene.background, fog = scene.fog; scene.background = null; scene.fog = null; scene.overrideMaterial = normalMat;
   renderer.setClearColor(0x000000, 0);
   renderer.setRenderTarget(rtNormal); renderer.render(scene, camera);
-  scene.overrideMaterial = null; scene.background = bg; scene.fog = fog;
+  scene.overrideMaterial = null;
+  // cut-out characters (layer 3) add their own shape to the outline data, on top of what is behind them
+  scene.background = null; scene.fog = null; renderer.autoClear = false; camera.layers.set(3);
+  renderer.render(scene, camera);
+  renderer.autoClear = true; camera.layers.set(0);
+  scene.background = bg; scene.fog = fog;
 
   inkMat.uniforms.tColor.value = rtScene.texture; inkMat.uniforms.tDepth.value = rtScene.depthTexture; inkMat.uniforms.tNormal.value = rtNormal.texture;
   pass(inkMat, rtInk);

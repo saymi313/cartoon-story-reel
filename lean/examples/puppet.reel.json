@@ -1,0 +1,12 @@
+{ "title": "Character sheet test", "lang": "hinglish", "voice": "hm_omega", "cast": { "ali": "hero" },
+"lines": [
+ { "text": "Socho, tum aik din daftar aate ho.", "tts": "सोचो, तुम एक दिन दफ़्तर आते हो।", "shots": [
+   { "set": "office", "mode": "day", "cam": "medium", "actors": [{ "who": "ali", "expr": "happy", "do": ["talk"] }] },
+   { "w": "aate", "cam": "wide", "actors": [{ "who": "ali", "do": ["walk"], "face": "right" }] } ] },
+ { "text": "Wahan sirf aik dabba hota hai aur tum dar jate ho.", "tts": "वहाँ सिर्फ़ एक डब्बा होता है और तुम डर जाते हो।", "shots": [
+   { "cam": "medium", "actors": [{ "who": "ali", "expr": "smile_evil", "do": ["point"] }], "props": [{ "p": "box", "x": -1 }] },
+   { "w": "dar", "cam": "close", "actors": [{ "who": "ali", "expr": "terrified", "do": ["armsUp", "react"] }] } ] },
+ { "text": "Raat ko tum kursi par baithe rote ho.", "tts": "रात को तुम कुर्सी पर बैठे रोते हो।", "shots": [
+   { "set": "city", "mode": "night", "cam": "medium", "actors": [{ "who": "ali", "expr": "worried", "do": ["sit"] }], "props": [{ "p": "chair" }] },
+   { "w": "rote", "set": "village", "cam": "close", "actors": [{ "who": "ali", "expr": "scared", "do": ["hands_mouth"], "face": "halfright" }] } ] }
+] }

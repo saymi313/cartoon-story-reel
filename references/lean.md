@@ -60,6 +60,10 @@ Follow the story's clock: night for "raat / midnight / andhera", day for "subah 
 (a time jump like "agli subah" changes it). With no time mentioned: horror and mystery are night, facts, history and motivation are day.
 Set `mode` on the shot where the time changes. If you leave it out, the compiler reads the line for the same words.
 
+## Characters: always ask
+Before every reel, together with language and narrator, ask with a selectable question: built-in characters, a saved character, or a new one.
+Follow `references/characters.md` (prompts, import, and the `"cast"` field).
+
 ## reel.json
 ```json
 { "title": "...", "lang": "hinglish", "voice": "hm_omega", "speed": 1.3,

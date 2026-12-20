@@ -4,6 +4,12 @@ import { TIMELINE } from './timeline.js';
 import { makeChar } from './toon.js';
 import { buildSet, makeProp, makeAtmos, makeShaft } from './sets.js';
 import { layout, propSize } from './layout.js';
+import { loadPuppet, makePuppet } from './puppet.js';
+
+// "cast": {"ali": "hero"} draws that role with the character cut from characters/hero/
+const CAST = TIMELINE.cast || {};
+const sheets = {};
+await Promise.all([...new Set(Object.values(CAST))].map(async n => { sheets[n] = await loadPuppet(n); }));
 
 const lerp = (a, b, k) => a + (b - a) * k;
 const ss = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
@@ -53,13 +59,13 @@ function placeAll(world, sh, t) {
 }
 
 function actor(world, a, O, t, sh) {
-  const c = (world.chars[a.who] ||= (() => { const n = makeChar(a.who); world.root.add(n.group); return n; })());
+  const c = (world.chars[CAST[a.who] ? 'cast_' + a.who : a.who] ||= (() => { const n = CAST[a.who] ? makePuppet(sheets[CAST[a.who]]) : makeChar(a.who); world.root.add(n.group); return n; })());
   const does = a.do || [], u = (t - sh.t0) / (sh.t1 - sh.t0);
   const moving = does.includes('walk') || does.includes('run'), ry = FACE[a.face || 'cam'];
   const speed = does.includes('run') ? 2.6 : 1.1, d = moving ? speed * (t - sh.t0) - speed * (sh.t1 - sh.t0) / 2 : 0;
   c.group.visible = true;
   c.group.position.set(O[0] + a.lx + Math.sin(ry) * d, 0, O[2] + a.lz + Math.cos(ry) * d);
-  c.group.rotation.set(0, ry, 0);
+  if (!c.look) c.group.rotation.set(0, ry, 0);
   c.setExpr(a.expr || 'neutral');
   const gesture = does.find(x => ['point', 'beckon', 'hands_mouth', 'shrug', 'knock'].includes(x));
   const pose = { t, headTilt: 0.06 * Math.sin(t * 1.3 + (a.x || 0)) };
@@ -72,14 +78,16 @@ function actor(world, a, O, t, sh) {
   if (does.includes('lantern')) pose.lantern = 0.85;
   if (does.includes('leanin')) pose.lean = 0.28 * ss(0.1, 0.6, u);
   c.pose(pose);
-  if (does.includes('sit')) {
+  c.tint?.(sh.mode);
+  if (does.includes('sit') && c.sit) c.sit();
+  else if (does.includes('sit')) {
     c.group.position.y -= 0.22;
     for (const leg of [c.parts.legL, c.parts.legR]) { leg.hip.rotation.x = -1.5; leg.knee.rotation.x = 1.5; }
   }
   if (a.hold) {
     const key = a.who + a.hold, h = (held[key] ||= makeProp(a.hold));
     const k = Math.min(0.32, 0.45 / Math.max(0.01, propSize(a.hold).h));
-    c.handR.add(h); h.visible = true; h.scale.setScalar(k); h.position.set(0, -propSize(a.hold).h * k * 0.6, 0.22);
+    c.handR.add(h); h.visible = true; h.scale.setScalar(k); h.position.set(0, -propSize(a.hold).h * k * 0.6, c.sit ? 0.08 : 0.22);
   }
   move(c.group, a, t, sh.t0);
   if (does.includes('turn')) c.head.rotation.y = a.face === 'away' ? lerp(0, 2.4, ss(0.25, 0.65, u)) : lerp(-1.2, 0, ss(0.25, 0.65, u));
@@ -174,6 +182,8 @@ export const SHOTS = TIMELINE.shots.map(sh => ({
     let pos = [target[0] + Math.sin(yawR) * dist, lerp(cy, cy + 0.12, side ? 0 : k), target[2] + Math.cos(yawR) * dist];
     const shake = (sh.fx || []).includes('shake') ? Math.exp(-6 * Math.max(0, t - sh.t0)) * Math.sin(t * 60) : 0;
     pos = [pos[0] + 0.12 * shake + 0.025 * Math.sin(t * 2.3), pos[1] + 0.08 * shake + 0.018 * Math.sin(t * 3.1), pos[2]];
+    // cut-out characters turn to the camera once it is placed, then re-take their pose for that view
+    (sh.actors || []).forEach((a, n) => { if (who[n].look) { who[n].look(pos, FACE[a.face || 'cam']); actor(world, a, O, t, sh); who[n].look(pos, FACE[a.face || 'cam']); } });
     const i = TIMELINE.shots.indexOf(sh);
     return { pos, target, fov, roll: (i % 2 ? 3 : -3) * DEG * (0.6 + 0.4 * k), focus: Math.hypot(pos[0] - target[0], pos[1] - target[1], pos[2] - target[2]), aperture: 0.4,
       grade: sh.mode === 'day' || sh.mode === 'warm' ? 'room' : sh.mode };

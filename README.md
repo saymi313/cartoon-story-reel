@@ -65,7 +65,18 @@ You don't have to type these. They are built in.
 **Output**
 - Each reel is saved in `~/reels/<name>/out/`. The skill does not upload or publish your videos.
 
-## What it does
+## Your own characters
+
+Before each reel the skill asks you to pick **built-in characters**, a **saved character**, or a **new one**.
+
+A new character comes from a sheet you make with an image model such as Gemini: the prompts are in
+[`references/characters.md`](references/characters.md). The skill cuts the sheet into parts and animates it as a 2D puppet
+(walk, point, sit, talk, expressions). One character, `hero`, is included:
+
+<img src="characters/hero/body.png" alt="The included character, hero" width="240">
+
+Custom characters work in lean mode. Movement is simple, and each character only turns to the views drawn on its sheet.
+
 
 - Writes the script with a hook, escalation, twist and looping ending, in **English or Hinglish**
 - Speaks it with the **Kokoro** voice model, on your own machine
