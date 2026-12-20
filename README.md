@@ -1,102 +1,207 @@
-# cartoon-story-reel: AI storytelling reel generator for Claude Code
+# cartoon-story-reel: AI storytelling reel generator for Claude Code and Google Antigravity
 
-**Turn any topic into an animated vertical video for YouTube Shorts, Instagram Reels or TikTok.** A free, open-source
-[Claude Code](https://claude.com/claude-code) skill that writes the script, makes the voiceover with Kokoro text-to-speech,
-animates cartoon-3D scenes in three.js, adds word-synced captions and exports a 1080x1920 MP4. English and Hinglish.
+**Turn any topic into an animated vertical video for YouTube Shorts, Instagram Reels or TikTok.** A free, open-source agent
+skill for [Claude Code](https://claude.com/claude-code) and [Google Antigravity](https://antigravity.google) that writes the script,
+makes the voiceover with Kokoro text-to-speech, animates cartoon scenes in three.js, adds word-synced captions and exports a
+1080x1920 MP4. English and Hinglish, with a dedicated **football** mode.
 
-Made for faceless channels and storytelling content: horror stories, folk tales, history, facts and "what if" explainers.
+Made for faceless channels: horror stories, folk tales, history, facts, "what if" explainers and football stories.
 No video-generation model, no stock footage and no paid API for the video or voice.
 
 <p align="center"><img src="docs/demo.gif" width="270" alt="15-second demo reel"></p>
 
-## New: lean mode, several reels per session
+**Contents:** [What is in the skill](#what-is-in-the-skill) · [Install](#install) · [Prompts](#prompts-to-copy) ·
+[How a reel is made](#how-a-reel-is-made) · [Football](#football-mode) · [Your own art](#your-own-characters-and-art) · [FAQ](#faq)
 
-The default now. One reel is one small `reel.json` file that picks from 14 ready-made sets, 6 characters, camera moves and music moods,
-so no new code is written per topic and far fewer tokens are used. Before it starts, you **select the language and narrator voice** from a list.
+## What is in the skill
 
-- Claude can suggest 5 topics, then render the ones you pick one after another
-- Punch-in cuts, impact hits, flashes, weather effects and a mood-based music bed
-- Automatic checks and one contact sheet per reel
-- Works as a skill in Claude Code, and installs into Antigravity
+One skill, three ways of working:
+
+| | When | What you get |
+|---|---|---|
+| **Lean mode** (default) | Most reels | One small `reel.json` per reel, ready-made sets and characters, automatic checks, one contact sheet. Uses the fewest tokens. |
+| **Football mode** | Players, clubs, matches, transfers, coaches | Lean mode plus real player cartoons with emotions, crests, flags, painted football sets and fact rules |
+| **Full mode** | Only if you ask | New sets and characters written for the topic, plus a critique agent that scores the render. Far more tokens. |
+
+| Library | Contents |
+|---|---|
+| Sets | village, peepal tree, night house, city, street, office, classroom, palace, fort, desert, mountains, sea, space, graveyard, stadium |
+| Painted football sets | lockerroom, pressroom, tunnel, boardroom, training, podium, pitch, fans |
+| Story characters | 6 built-in (young man, elder, churail, mother, two villagers) and 37 cut-out characters (king, queen, detective, scientist, astronaut, ghost, soldier, robot and more) |
+| Football characters | 47 players, coaches and presidents; 20 of them with five expressions |
+| Football art | 36 club and national crests, 18 flags, 9 objects (boot, gloves, cards, contract, money bag, golden ball, two trophies, mic) |
+| Props | sign, chest, coins, crown, globe, book, desk, phone, clock, car, house, building, lift, door, bed, button, box, bulb, money, ball, goal and more |
+| Camera and effects | close, medium, wide, low, high, feet, side, orbit, push-in; impact, flash, shake; rain, snow, dust, embers, fireflies |
+| Sound | Kokoro voice, mood music (calm, tension, chase, sad, wonder, dread, triumph) and synthesised effects |
 
 ![lean mode contact sheet](docs/lean_sheet.jpg)
 
-## What to type
+## Install
 
-Start a new chat in Claude Code or Antigravity, then use any of these:
+### Requirements
 
+| Tool | Windows | macOS |
+|---|---|---|
+| Python 3.10 to 3.13 | `winget install Python.Python.3.13` | `brew install python@3.13` |
+| Node 20+ | `winget install OpenJS.NodeJS.LTS` | `brew install node` |
+| ffmpeg | `winget install Gyan.FFmpeg` | `brew install ffmpeg` |
+| Google Chrome | installed normally | installed normally |
+
+On Windows, run the commands below in **Git Bash**. Without Chrome, run `npx playwright install chromium`.
+
+### 1. Add the skill
+
+**Claude Code**
+```bash
+git clone https://github.com/saymi313/cartoon-story-reel ~/.claude/skills/cartoon-story-reel
+bash ~/.claude/skills/cartoon-story-reel/setup.sh
+```
+
+**Google Antigravity**
+```bash
+git clone https://github.com/saymi313/cartoon-story-reel ~/.gemini/config/skills/cartoon-story-reel
+bash ~/.gemini/config/skills/cartoon-story-reel/setup.sh
+```
+
+Using both? Clone into each folder and run `setup.sh` once; the Python environment in `~/.reel-kit` is shared.
+
+`setup.sh` installs `kokoro-onnx`, `faster-whisper`, `numpy`, `scipy`, `pillow` and `soundfile` into `~/.reel-kit` and downloads the
+Kokoro model and voices (about 340 MB). The first caption run also downloads a Whisper model (about 500 MB).
+
+### 2. Set the Python path
+
+Add the line `setup.sh` prints at the end to `~/.bashrc` or `~/.zshrc`:
+
+```bash
+export REEL_PY="$HOME/.reel-kit/venv/bin/python"          # macOS, Linux
+export REEL_PY="$HOME/.reel-kit/venv/Scripts/python.exe"  # Windows (Git Bash)
+```
+
+Already have Kokoro? Set `KOKORO_DIR` to the folder holding `kokoro-v1.0.onnx` and `voices-v1.0.bin`.
+
+### 3. Start a new chat
+
+Restart or open a new chat so the tool picks up the skill. **To update later:** `git pull` inside the skill folder, then start a new chat.
+
+## Prompts to copy
+
+In either tool start with `Use the cartoon-story-reel skill:`. In Claude Code you can also type `/cartoon-story-reel <topic>`.
+
+**Get ideas**
 ```text
 Use the cartoon-story-reel skill: suggest 5 topics, then make the ones I pick.
 ```
+
+**Horror and folk tales**
 ```text
-Use the cartoon-story-reel skill: make a 1 minute horror reel on Pichal Peri.
+Use the cartoon-story-reel skill: make a 1 minute Hinglish horror reel on Pichal Peri.
 ```
 ```text
-Use the cartoon-story-reel skill: make reels on the Bermuda Triangle, the Titanic and black holes, one after another.
+Use the cartoon-story-reel skill: make a Hinglish reel on a haunted lift in a Karachi office, scary ending.
+```
+
+**History and mystery**
+```text
+Use the cartoon-story-reel skill: make a reel on the lost city of Mohenjo-daro.
 ```
 ```text
-Use the cartoon-story-reel skill in full mode: custom sets and the critique agent, topic: the lost city of Mohenjo-daro.
+Use the cartoon-story-reel skill: make a reel on what really happened in the Bermuda Triangle.
 ```
 
-## Rules the skill follows
+**Facts and "what if"**
+```text
+Use the cartoon-story-reel skill: make a reel on what happens if the Sun disappears.
+```
+```text
+Use the cartoon-story-reel skill: make a reel on why you forget your dreams.
+```
 
-You don't have to type these. They are built in.
+**Football**
+```text
+Use the cartoon-story-reel skill: this is a football reel. Why did Messi leave Barcelona for PSG?
+```
+```text
+Use the cartoon-story-reel skill: football reel on how Maradona beat England in 1986.
+```
+```text
+Use the cartoon-story-reel skill: football reel on Guardiola vs Mourinho, the rivalry that changed Spain.
+```
 
-**Before it starts**
-- With no topic, it suggests 5 (horror and folk, history and mystery, facts and what-ifs, motivation) and you pick.
-- One question, answered by selecting, once per batch: **language** (English or Hinglish), **narrator** (Male 1, Male 2, Female 1, Female 2),
-  **characters** (pre-built library, simple built-in, or your own sheet) and **mode** (lean or full).
-- **Day or night** is decided from the script, never asked.
+**Several at once**
+```text
+Use the cartoon-story-reel skill: make reels on the Titanic, black holes and the Kohinoor diamond, one after another.
+```
+
+**Your own characters**
+```text
+Use the cartoon-story-reel skill: here is my character sheet, add it as "chacha" and use it in a reel about a greedy shopkeeper.
+```
+
+**Fix a finished reel**
+```text
+Look at out/sheet.jpg of my last reel. Fix any shot where a face, crest or prop is cut off, and change the shot every 2 seconds.
+```
+
+**Full mode**
+```text
+Use the cartoon-story-reel skill in full mode: custom sets and the critique agent, topic: the curse of Tutankhamun.
+```
+
+## How a reel is made
+
+1. **You pick, by selecting:** language (English or Hinglish), narrator (Male 1, Male 2, Female 1, Female 2), football or not
+   and which characters, lean or full mode.
+2. The agent writes `reel.json`. For factual topics it checks the facts and keeps the sources in `FACTS.md`.
+3. Kokoro speaks the lines, captions are timed to the words, three.js draws every frame, and ffmpeg joins it all.
+4. The build runs its checks and makes a contact sheet, `out/sheet.jpg`. Your video is `~/reels/<name>/out/<name>.mp4`
+   (change the folder with `REEL_HOME`). Nothing is uploaded or published.
+
+### Rules the skill follows
 
 **Script**
 - 210-225 words for 60 seconds, sentences of about 13 words joined with "and, so, then, but", speaking to "you".
-- Order: an impossible rule with a twist, "imagine...", someone speaks, your reaction, small bad signs, you give in, a time jump and shock,
+- An impossible rule with a twist, "imagine...", someone speaks, your reaction, small bad signs, you give in, a time jump and shock,
   then "you see..." with the real reason, and a closing line that turns the opening around.
 - 5 hooks are considered and the best one is used. The real reason is held back until about second 50.
 - Facts must be true; folk tales are told as tales.
 
 **Picture and sound**
-- Something happens in every sentence: a lift opens, a car flies, a man sits down. Shots that stay still are flagged.
-- 30-38 shots a minute, 1-2 word captions on the spoken words, music that follows the mood, effects on reveals.
+- Something happens in every sentence: a lift opens, a car flies, a man sits down. Still shots are flagged.
+- 30-38 shots a minute, 1-2 word captions, music that follows the mood, effects on reveals.
+- Day or night is decided from the script. Characters and objects are spaced so they do not pass through each other,
+  and heads, crests and flags stay inside the portrait frame.
 
-**Modes**
-- **Lean (default):** one `reel.json` per reel, ready-made sets and characters, automatic checks and one contact sheet. Uses the fewest tokens.
-- **Full (only if you ask):** new sets and characters for the topic plus a critique agent. Better looking, far more tokens.
+## Football mode
 
-**Output**
-- Each reel is saved in `~/reels/<name>/out/`. The skill does not upload or publish your videos.
+![football faces and sets](docs/football_sheet.jpg)
 
-## Football reels
+The agent asks whether it is a football reel, then follows [`references/football.md`](references/football.md). The build **rejects** a football reel that:
 
-A football sub-skill ([references/football.md](references/football.md)) with 45 player, coach and president caricatures,
-36 club and national crests, 18 flags, 8 painted sets, 9 football props, 20 faces with five emotions, and
-fact-checking rules. The agent asks whether it is a football reel, and the build rejects one that leaves the named
-players or clubs off screen. Try:
+- uses the generic story characters instead of the real people,
+- names a player, club or country and never shows the player, crest or flag,
+- uses a non-football set, or leaves out the expression on a face that has them.
 
-> Use the cartoon-story-reel skill: make a reel on why Messi left Barcelona for PSG.
+**Expressions** (`neutral`, `happy`, `angry`, `shocked`, `crying`): Messi, Ronaldo, Mbappé, Neymar, Haaland, Yamal, Maradona,
+Zidane, Ronaldinho, Salah, Bellingham, Vinícius, Guardiola, Mourinho, Klopp, Flick, Raphinha, Pedri, Olise, Kane.
+Other players talk, move and gesture with one face. Kits are the ones drawn, mostly national team shirts.
 
-## Your own characters
+Scores, fees, dates and quotes are checked before they go into the script; rumours are called rumours.
 
-Before each reel the skill asks you to pick **built-in characters**, a **saved character**, or a **new one**.
+## Your own characters and art
 
-A new character comes from a sheet you make with an image model such as Gemini: the prompts are in
-[`references/characters.md`](references/characters.md). The skill cuts the sheet into parts and animates it as a 2D puppet
-(walk, point, sit, talk, expressions). 37 are included (`hero` plus 36 front-view ones): `astronaut`, `athlete`, `boss`, `bride`, `businesswoman`, `child`, `coworker`, `detective`, `doctor`, `elder`, `explorer`, `farmer`, `fisherman`, `fortuneteller`, `ghost`, `gravedigger`, `hero`, `holyman`, `kid`, `king`, `manager`, `masked`, `mother`, `narrator`, `police`, `professor`, `queen`, `redhead`, `robot`, `sailor`, `scientist`, `soldier`, `stranger`, `villagegirl`, `watchman`, `widow`, `woman`.
-Here is `hero`:
+Make sheets with an image model such as Gemini (prompts in [`references/characters.md`](references/characters.md)), then ask the
+agent to add them, or run these from the skill folder:
 
-<img src="characters/hero/body.png" alt="The included character, hero" width="240">
+| Sheet | Command |
+|---|---|
+| Body, parts and faces of one character | `"$REEL_PY" lean/character.py <body> <parts> <faces> characters/<name>` |
+| Several front-view characters in a grid | `"$REEL_PY" lean/lineup.py <sheet> characters name1 name2 ...` (add `--keepface 148` to keep drawn faces) |
+| Expression heads, one person per row | `"$REEL_PY" lean/faces.py <sheet> characters name1 name2 ...` |
+| Crests, flags or objects, 3 x 3 | `"$REEL_PY" lean/logos.py <sheet> logos [--flags or --items] name1 ... name9` |
 
-Custom characters work in lean mode. Movement is simple, and each character only turns to the views drawn on its sheet.
+All sheets use a plain magenta background. Movement is simple, and a character only turns to the views drawn on its sheet.
 
-
-- Writes the script with a hook, escalation, twist and looping ending, in **English or Hinglish**
-- Speaks it with the **Kokoro** voice model, on your own machine
-- Builds cartoon-3D characters and sets, with ink outlines, depth of field and 6-frame dissolves
-- Puts 1–2 word captions on the spoken words
-- Synthesises the sound design from scratch
-- Runs a **critique agent** that scores the render and lists fixes before you get it
-
-## Frames
+## Sample frames
 
 | Opener | Medium shot | Close-up |
 |---|---|---|
@@ -109,53 +214,6 @@ Custom characters work in lean mode. Movement is simple, and each character only
 The whole 15 s demo, two frames a second:
 
 ![contact sheet](docs/contact_sheet.jpg)
-
-## Requirements
-
-| Tool | Windows | macOS |
-|---|---|---|
-| Python 3.10 to 3.13 | `winget install Python.Python.3.13` | `brew install python@3.13` |
-| Node 20+ | `winget install OpenJS.NodeJS.LTS` | `brew install node` |
-| ffmpeg | `winget install Gyan.FFmpeg` | `brew install ffmpeg` |
-| Google Chrome | installed normally | installed normally |
-
-On Windows, run the commands below in Git Bash. Without Chrome, run `npx playwright install chromium`.
-
-## Install
-
-**1. Add the skill**
-
-```bash
-git clone https://github.com/saymi313/cartoon-story-reel ~/.claude/skills/cartoon-story-reel
-```
-
-**Using Google Antigravity instead?** Clone into its skills folder, then run `setup.sh` from there:
-
-```bash
-git clone https://github.com/saymi313/cartoon-story-reel ~/.gemini/config/skills/cartoon-story-reel
-bash ~/.gemini/config/skills/cartoon-story-reel/setup.sh
-```
-
-Then ask it to "make a reel about ...". The path comes from Antigravity's docs; this skill has not yet been tried inside Antigravity.
-
-**2. Install Kokoro and the Python packages** (one time)
-
-```bash
-bash ~/.claude/skills/cartoon-story-reel/setup.sh
-```
-
-This creates `~/.reel-kit`, installs `kokoro-onnx`, `faster-whisper`, `numpy`, `scipy` and `soundfile` there, and downloads the
-Kokoro model and voices (about 340 MB) from the [kokoro-onnx releases](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0).
-The first caption timing run also downloads a Whisper model (about 500 MB). Each new reel runs `npm i` for `three`, `playwright` and a font.
-
-**3. Set the Python path**: add the line `setup.sh` prints at the end to `~/.bashrc` or `~/.zshrc`:
-
-```bash
-export REEL_PY="$HOME/.reel-kit/venv/bin/python"          # macOS, Linux
-export REEL_PY="$HOME/.reel-kit/venv/Scripts/python.exe"  # Windows (Git Bash)
-```
-
-Already have Kokoro? Set `KOKORO_DIR` to the folder holding `kokoro-v1.0.onnx` and `voices-v1.0.bin`.
 
 ## Better sound effects (optional)
 
@@ -172,55 +230,54 @@ npx skills add Leonxlnx/earshot   # optional: its own agent skill
 
 Details and licences: [references/sound.md](references/sound.md).
 
-## Use
-
-In Claude Code:
-
-```
-/cartoon-story-reel a 1 minute reel about the Bermuda Triangle
-/cartoon-story-reel Hinglish horror reel on Pichal Peri
-```
-
-Reels are built in `~/reels/<name>` (change with `REEL_HOME`). The default length is about 60 s.
-
 ## Voices
 
-| Language | Voices |
-|---|---|
-| English | `am_michael`, `am_onyx`, `bm_george`, `af_heart` |
-| Hinglish | `hm_omega`, `hm_psi`, `hf_alpha`, `hf_beta` |
+| Language | Male 1 | Male 2 | Female 1 | Female 2 |
+|---|---|---|---|---|
+| English | `am_onyx` | `am_michael` | `af_heart` | `af_bella` |
+| Hinglish | `hm_omega` | `hm_psi` | `hf_alpha` | `hf_beta` |
 
 Hinglish captions are in Roman letters; the voice reads a Devanagari copy so words are pronounced properly.
-To use your own recording instead, the skill fits it to length with `scripts/fit_vo.py`.
+To use your own recording instead (full mode), the skill fits it to length with `scripts/fit_vo.py`.
 
 ## Layout
 
 ```
-SKILL.md          the workflow Claude follows
+SKILL.md          the workflow the agent follows
 setup.sh          Kokoro and Python packages
-lean/             one-file reels: compiler, sets, sound, checks
+lean/             one-file reels: compiler, football checks, sets, sound, sheet importers
+characters/       cut-out characters      logos/   crests, flags, objects      backdrops/  painted sets
 engine/           renderer, ink and depth-of-field pass, captions, character kit
 scripts/          new project, voice generation, voice fitting
-references/       style, script formula, engine API, voices, critique prompt
+references/       lean and football rules, style, script formula, engine API, voices, critique prompt
 examples/         "Ulte Pair", the 15 s Hinglish demo above
 ```
 
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| The agent ignores the skill or an update | `git pull` in the skill folder, then start a new chat |
+| A football reel has generic faces | Say it is a football reel; make a **new** project so it gets the current engine |
+| "no character" or "no logos/..." error | The name is not in the library; pick one that is, or add a sheet |
+| Voice step fails | Check `REEL_PY` points to the Python that `setup.sh` printed |
+
 ## Status
 
-Full 60 s reels have been rendered on Windows in both modes. macOS, Linux and Antigravity are untested.
+Reels have been rendered on Windows from Claude Code and from Antigravity. macOS and Linux are untested.
 
 Built on [three.js](https://threejs.org), [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx),
 [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [Playwright](https://playwright.dev) and ffmpeg.
 
 ## FAQ
 
-**How do I make a faceless Shorts or Reels video with Claude Code?** Install the skill, then type `/cartoon-story-reel` followed by your topic.
+**How do I make a faceless Shorts or Reels video with Claude Code or Antigravity?** Install the skill, then ask for a reel on your topic.
 
-**Do I need to record a voiceover?** No. Kokoro text-to-speech runs on your computer. You can also supply your own recording.
+**Do I need to record a voiceover?** No. Kokoro text-to-speech runs on your computer.
 
 **Do I need a video AI or a GPU?** No video model is used. Every frame is drawn with three.js code, and Kokoro runs on the CPU. A GPU makes rendering faster.
 
-**Is it free?** The skill is MIT licensed. Claude Code itself needs a Claude plan or API access.
+**Is it free?** The skill's code is MIT licensed. Claude Code and Antigravity have their own plans and limits.
 
 **Which languages does it support?** English and Hinglish (Hindi/Urdu written in Roman letters).
 
