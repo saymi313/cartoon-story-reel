@@ -44,7 +44,8 @@ You don't have to type these. They are built in.
 
 **Before it starts**
 - With no topic, it suggests 5 (horror and folk, history and mystery, facts and what-ifs, motivation) and you pick.
-- You **select the language** (English or Hinglish) and the **narrator** (Male 1, Male 2, Female 1, Female 2) from a list, once per batch.
+- One question, answered by selecting, once per batch: **language** (English or Hinglish), **narrator** (Male 1, Male 2, Female 1, Female 2),
+  **characters** (pre-built library, simple built-in, or your own sheet) and **mode** (lean or full).
 - **Day or night** is decided from the script, never asked.
 
 **Script**
@@ -71,8 +72,8 @@ Before each reel the skill asks you to pick **built-in characters**, a **saved c
 
 A new character comes from a sheet you make with an image model such as Gemini: the prompts are in
 [`references/characters.md`](references/characters.md). The skill cuts the sheet into parts and animates it as a 2D puppet
-(walk, point, sit, talk, expressions). Ten are included: `hero`, `boss`, `coworker`, `elder`, `woman`, `mother`, `child`, `police`, `scientist` and `stranger`.
-The nine besides `hero` face the camera only. Here is `hero`:
+(walk, point, sit, talk, expressions). 37 are included (`hero` plus 36 front-view ones): `astronaut`, `athlete`, `boss`, `bride`, `businesswoman`, `child`, `coworker`, `detective`, `doctor`, `elder`, `explorer`, `farmer`, `fisherman`, `fortuneteller`, `ghost`, `gravedigger`, `hero`, `holyman`, `kid`, `king`, `manager`, `masked`, `mother`, `narrator`, `police`, `professor`, `queen`, `redhead`, `robot`, `sailor`, `scientist`, `soldier`, `stranger`, `villagegirl`, `watchman`, `widow`, `woman`.
+Here is `hero`:
 
 <img src="characters/hero/body.png" alt="The included character, hero" width="240">
 

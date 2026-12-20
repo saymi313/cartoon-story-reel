@@ -32,7 +32,13 @@ def crop(img, mask):
 for name, sl in zip(names, figs):
     fig = rgba[sl].copy(); solid = fig[..., 3] > 110
     H = solid.shape[0]; bottom = np.where(solid.any(1))[0].max(); top = np.where(solid.any(1))[0].min(); total = bottom - top
-    thick = nd.binary_opening(solid, structure=disk(int(3.6 * UP)))           # thin arms and legs vanish
+    # limb thickness differs from sheet to sheet, so measure the legs first
+    runs = []
+    for row in solid[int(top + .86 * total):int(top + .91 * total)]:
+        lr, c = nd.label(row)
+        runs += [int(x.stop - x.start) for (x,) in nd.find_objects(lr) if x.stop - x.start < 16 * UP]
+    r = max(int(3.6 * UP), int(np.median(runs) * .5) + UP) if runs else int(3.6 * UP)
+    thick = nd.binary_opening(solid, structure=disk(r))                       # arms and legs vanish
     width = thick.sum(1)
     lo, hi = int(top + .40 * total), int(top + .66 * total)
     neck = lo + int(np.argmin(width[lo:hi]))
@@ -44,24 +50,28 @@ for name, sl in zip(names, figs):
     head, (hx0, hy0, hx1, hy1) = crop(fig, head_mask)
     head = np.array(head); hh, hw = head.shape[:2]
     skin_zone = (head[..., 3] > 200) & (head[..., :3].astype(float).mean(2) > 95)
-    dark = (head[..., 3] > 110) & (head[..., :3].astype(float).mean(2) < 90)
+    grey = head[..., :3].astype(float).mean(2)
+    dark = (head[..., 3] > 110) & (grey < min(150, np.median(grey[skin_zone]) - 55))
     yy, xx = np.mgrid[:hh, :hw]
     face = ((xx - hw / 2) / (hw * .33)) ** 2 + ((yy - hh * .63) / (hh * .27)) ** 2 < 1
     dl, dn = nd.label(dark)
-    eyes, remove = [], np.zeros_like(dark)
-    for i, s in enumerate(nd.find_objects(dl), 1):
-        ys, xs = s; cy, cx = (ys.start + ys.stop) / 2, (xs.start + xs.stop) / 2
-        bw, bh = xs.stop - xs.start, ys.stop - ys.start
-        if not face[int(cy), int(cx)] or bw > .24 * hw or bh > .2 * hh: continue   # hair, glasses, moustache stay
-        blob = dl == i
-        remove |= nd.binary_fill_holes(blob)
-        if .5 < bw / max(1, bh) < 1.8 and bw > .035 * hw and .42 < cy / hh < .8: eyes.append((cx, cy))
-    pairs = [(p, q) for p in eyes for q in eyes if q[0] - p[0] > .18 * hw and abs(p[1] - q[1]) < .05 * hh]
+    info = []
+    for i, sl_ in enumerate(nd.find_objects(dl), 1):
+        ys, xs = sl_
+        info.append((i, (xs.start + xs.stop) / 2, (ys.start + ys.stop) / 2, xs.stop - xs.start, ys.stop - ys.start))
+    # find the eyes first; everything else on the face is measured from them
+    dots = [(cx, cy) for i, cx, cy, bw, bh in info
+            if .5 < bw / max(1, bh) < 1.8 and .035 * hw < bw < .2 * hw and .25 * hh < cy < .8 * hh and abs(cx - hw / 2) < .32 * hw]
+    pairs = [(p, q) for p in dots for q in dots if .18 * hw < q[0] - p[0] < .5 * hw and abs(p[1] - q[1]) < .04 * hh]
     if pairs:
-        p, q = min(pairs, key=lambda pq: abs((pq[0][0] + pq[1][0]) / 2 - hw / 2) + pq[0][1] / 4)
+        p, q = min(pairs, key=lambda pq: abs((pq[0][0] + pq[1][0]) / 2 - hw / 2) + abs(pq[0][1] - .55 * hh) / 4)
         ex, ey, sep = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, q[0] - p[0]
     else:
-        ex, ey, sep = hw / 2, hh * .6, hw * .42
+        ex, ey, sep = hw / 2, hh * .6, hw * .3
+    remove = np.zeros_like(dark)
+    for i, cx, cy, bw, bh in info:
+        if abs(cx - ex) < .95 * sep and -.65 * sep < cy - ey < 1.0 * sep and bw <= .24 * hw and bh <= .2 * hh:   # hair, glasses, moustache stay
+            remove |= nd.binary_fill_holes(dl == i)
     remove = nd.binary_dilation(remove, iterations=UP * 2) & (head[..., 3] > 200)
     # fill each cleared spot with the skin around it
     idx = nd.distance_transform_edt(~(skin_zone & ~nd.binary_dilation(remove, iterations=UP)), return_distances=False, return_indices=True)
@@ -75,6 +85,8 @@ for name, sl in zip(names, figs):
 
     # ---- torso and shoes
     low = thick.copy(); low[:neck - UP * 6] = False; low[int(bottom - .085 * total):] = False
+    slim = nd.binary_opening(low, structure=disk(8 * UP))                     # sleeves go too, the body stays
+    low = low & nd.binary_dilation(slim, structure=disk(3 * UP))
     lb, ln = nd.label(low)
     torso_mask = lb == np.bincount(lb.ravel())[1:].argmax() + 1
     torso, (tx0, ty0, tx1, ty1) = crop(fig, torso_mask)

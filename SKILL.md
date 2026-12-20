@@ -15,11 +15,9 @@ Videos live in `$REEL_HOME/<slug>/` (default `~/reels`). Python is `$REEL_PY` (d
 ## Lean mode is the default
 **Read only `references/lean.md` and follow it** (one `reel.json` per reel, cheap on tokens). It starts by asking the user to **select the
 language and narrator voice**. Everything below is "full mode": use it only when the user asks for custom sets, new characters or the critique agent.
-In full mode too, ask language and narrator with selectable options first.
+Before writing anything, ask one selectable question set: language, narrator, characters and mode (`references/lean.md`).
 
 Day or night is always decided from the script, never asked (see `references/lean.md`).
-
-Before every reel also ask, by selection, whether to use built-in characters, a saved one or a new one (see `references/characters.md`).
 
 ## 0. Read first
 `references/style.md` (the look), `references/script-formula.md` (the hook and the beats), `references/engine-api.md` (the code),

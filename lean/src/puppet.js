@@ -111,7 +111,7 @@ export function makePuppet(data) {
       const e = EXPR[cur] || 'neutral';
       const draw = (n, off) => { if (img[n] && off) g.drawImage(img[n], cx + off[0] * k * sx, browY + off[1] * k, img[n].width * k * sx, img[n].height * k); };
       draw(e + '_eyes', rig.faces[e + '_eyes']);
-      if (mouthLv) { // talking mouths are centred under the eyes
+      if (rig.noMouth) { /* covered by a mask */ } else if (mouthLv) { // talking mouths are centred under the eyes
         const n = `talk_${Math.min(mouthLv, 3)}`, t = img[n];
         g.drawImage(t, cx - t.width * k * sx * 0.4, browY + sep * 0.66, t.width * k * sx * 0.8, t.height * k * 0.8);
       } else draw(e + '_mouth', rig.faces[e + '_mouth']);

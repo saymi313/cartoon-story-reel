@@ -1,11 +1,10 @@
 # Characters: built-in or the user's own
 
-## Ask before every reel (selectable question, never typed), together with language and narrator
-"Which characters?"
-- **Built-in**: ali, elder, churail, villagers, ammi. Nothing to prepare.
-- **My saved characters**: list the folders in `<skill>/characters/` that have a `rig.json`.
-- **New character**: give the prompts below, wait for the images, import them.
-In a batch, ask once.
+## The library
+The opening question (`references/lean.md`) offers these:
+- **Pre-built from the library** (folders in `<skill>/characters/`): astronaut, athlete, boss, bride, businesswoman, child, coworker, detective, doctor, elder, explorer, farmer, fisherman, fortuneteller, ghost, gravedigger, hero, holyman, kid, king, manager, masked, mother, narrator, police, professor, queen, redhead, robot, sailor, scientist, soldier, stranger, villagegirl, watchman, widow, woman.
+- **Simple built-in** (drawn by code): ali, elder, churail, villagerA, villagerB, ammi.
+- **New ones from the user's sheet**: give the prompts below, wait for the images, import them.
 
 ## Using a saved character
 In `reel.json`, map a built-in role to a folder name, then use the role as usual:

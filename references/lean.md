@@ -4,9 +4,9 @@
 Do not read engine sources, `style.md` or other references. Do not spawn agents. Look at exactly one image per reel (`out/sheet.jpg`).
 This file has everything.
 
-## First: ask language and narrator (every time, before writing anything)
-Ask with **selectable options**, never a typed question: in Claude Code use the `AskUserQuestion` tool; in Antigravity or another agent use its
-choice/question tool. Only if there is no such tool, show a numbered list. Ask both together, once per batch; skip one the user already stated.
+## First: one opening question (every time, before writing anything)
+Ask with **selectable options**, never a typed question: in Claude Code use the `AskUserQuestion` tool (all four in one call); in Antigravity
+or another agent use its choice/question tool. Only if there is no such tool, show a numbered list. Ask once per batch; skip what the user already stated.
 1. **Language:** English / Hinglish.
 2. **Narrator:** Male 1 / Male 2 / Female 1 / Female 2, then map to the voice:
 
@@ -14,6 +14,11 @@ choice/question tool. Only if there is no such tool, show a numbered list. Ask b
 |---|---|---|---|---|
 | English | am_onyx | am_michael | af_heart | af_bella |
 | Hinglish | hm_omega | hm_psi | hf_alpha | hf_beta |
+
+3. **Characters:** Pre-built from the library (recommended) / Simple built-in / New ones from my own sheet. See `references/characters.md`.
+   With pre-built, pick the characters that fit the story yourself and say which.
+4. **Mode:** Lean (recommended: about 5-6 reels per session) / Full (custom sets and a critique agent; far more tokens).
+   Full mode uses characters written for that reel, so if the user picks Full with library or sheet characters, say they need Lean.
 
 ## Flow
 1. If no topic was given, **suggest 5 topics** (one line each: topic and its hook; mix horror/folk, history/mystery, facts/what-if, motivation) and ask which to build.
@@ -60,9 +65,8 @@ Follow the story's clock: night for "raat / midnight / andhera", day for "subah 
 (a time jump like "agli subah" changes it). With no time mentioned: horror and mystery are night, facts, history and motivation are day.
 Set `mode` on the shot where the time changes. If you leave it out, the compiler reads the line for the same words.
 
-## Characters: always ask
-Before every reel, together with language and narrator, ask with a selectable question: built-in characters, a saved character, or a new one.
-Follow `references/characters.md` (prompts, import, and the `"cast"` field).
+## Characters in reel.json
+`"cast": { "ali": "hero", "elder": "boss" }` draws those roles with library characters (`references/characters.md`).
 
 ## reel.json
 ```json
