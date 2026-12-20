@@ -1,0 +1,69 @@
+// reel.json -> script.json (voice)            : node compile.mjs script
+// reel.json + audio/*.json -> src/timeline.*  : node compile.mjs timeline
+import fs from 'node:fs';
+const reel = JSON.parse(fs.readFileSync('reel.json', 'utf8'));
+const SETS = 'village tree room city street office classroom palace fort desert mountains sea space graveyard'.split(' ');
+const CAMS = 'close medium wide low high feet side orbit push over prop'.split(' ');
+const WHO = 'ali elder churail villagerA villagerB ammi'.split(' ');
+const EXPR = 'neutral happy stern scared terrified grin worried blank sleep smile_evil relieved'.split(' ');
+const DO = 'walk run talk point beckon hands_mouth shrug knock react armsUp lookDown lantern turn backfeet'.split(' ');
+const PROPS = 'sign chest coins crown globe book desk phone clock pillar rock grave crate tree map'.split(' ');
+const MODES = 'night day red warm'.split(' ');
+const ATMOS = 'dust fireflies rain snow embers'.split(' ');
+const MOODS = 'calm tension chase sad wonder dread triumph'.split(' ');
+const errs = [];
+const chk = (v, list, where) => { if (v !== undefined && !list.includes(v)) errs.push(`${where}: "${v}" is not one of ${list.join(' ')}`); };
+reel.lines.forEach((l, i) => {
+  if (!l.text) errs.push(`line ${i + 1}: no text`);
+  if (!l.shots?.length) errs.push(`line ${i + 1}: needs at least one shot`);
+  (l.shots || []).forEach((s, j) => {
+    const at = `line ${i + 1} shot ${j + 1}`;
+    chk(s.set, SETS, at); chk(s.cam, CAMS, at); chk(s.mode, MODES, at); chk(s.atmos, ATMOS, at); chk(s.mood, MOODS, at);
+    (s.actors || []).forEach(a => { chk(a.who, WHO, at); chk(a.expr, EXPR, at); (a.do || []).forEach(d => chk(d, DO, at)); });
+    (s.props || []).forEach(p => chk(p.p, PROPS, at));
+    if (j > 0 && !s.w) errs.push(`${at}: needs "w" (the word it cuts on)`);
+    if (j > 0 && s.w && !l.text.toLowerCase().includes(s.w.toLowerCase())) errs.push(`${at}: word "${s.w}" is not in the line`);
+  });
+});
+if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
+
+if (process.argv[2] === 'script') {
+  fs.writeFileSync('script.json', JSON.stringify({ lang: reel.lang || 'en', voice: reel.voice, speed: reel.speed || 1.1, lines: reel.lines.map(l => ({ text: l.text, tts: l.tts, gap: l.gap })) }, null, 1));
+  process.exit(0);
+}
+const vl = JSON.parse(fs.readFileSync('audio/vo.lines.json', 'utf8'));
+const vw = JSON.parse(fs.readFileSync('audio/vo.words.json', 'utf8'));
+const captions = [], shots = [], flashes = [];
+let prev = { set: 'village', mode: 'night', cam: 'medium', mood: 'calm' };
+reel.lines.forEach((l, i) => {
+  const { t0, t1 } = vl[i];
+  const heard = vw.filter(w => w.s >= t0 - 0.08 && w.s < t1);
+  const words = l.text.split(/\s+/).filter(Boolean), n = words.length;
+  const times = words.map((_, k) => heard.length ? heard[Math.min(heard.length - 1, Math.round(k * (heard.length - 1) / Math.max(1, n - 1)))].s : t0 + (t1 - t0) * k / n);
+  times[0] = t0;
+  for (let k = 1; k < n; k++) if (times[k] <= times[k - 1]) times[k] = times[k - 1] + 0.12;
+  for (let k = 0; k < n;) { // 1-2 words, never across punctuation
+    const two = k + 1 < n && !/[,.?!]$/.test(words[k]) && (words[k] + words[k + 1]).length <= 11;
+    captions.push({ t: +times[k].toFixed(3), text: words.slice(k, k + (two ? 2 : 1)).join(' ') });
+    k += two ? 2 : 1;
+  }
+  l.shots.forEach((s, j) => {
+    const wi = s.w ? words.findIndex(w => w.toLowerCase().includes(s.w.toLowerCase().split(' ')[0])) : 0;
+    const start = shots.length ? times[Math.max(0, wi)] : 0;
+    const sh = { ...s, set: s.set || prev.set, mode: s.mode || prev.mode, cam: s.cam || prev.cam, mood: s.mood || prev.mood,
+      actors: s.actors || [], name: `s${String(shots.length + 1).padStart(2, '0')}`, t0: +start.toFixed(3) };
+    prev = sh;
+    shots.push(sh);
+    if (s.fx?.includes('flash')) flashes.push({ t: sh.t0, color: '#fff2d8' });
+    if (s.fx?.includes('redflash')) flashes.push({ t: sh.t0, color: '#ff1020' });
+  });
+});
+const duration = +(vl.at(-1).t1 + 0.9).toFixed(2);
+shots.forEach((s, i) => { s.t1 = i + 1 < shots.length ? shots[i + 1].t0 : duration; if (s.t1 - s.t0 < 0.5) errs.push(`${s.name}: only ${(s.t1 - s.t0).toFixed(2)} s long, remove it or move its word`); });
+if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
+const tl = { duration, shots, flashes };
+fs.writeFileSync('src/timeline.json', JSON.stringify(tl));
+fs.writeFileSync('src/timeline.js', `export const TIMELINE = ${JSON.stringify(tl)};\n`);
+fs.writeFileSync('src/timing.js', `export const DURATION = ${duration};\nexport const CAPTIONS = ${JSON.stringify(captions)};\nexport const retime = () => CAPTIONS;\n`);
+const long = shots.filter(s => s.t1 - s.t0 > 4).map(s => s.name);
+console.log(`timeline: ${duration} s, ${shots.length} shots, ${captions.length} captions${long.length ? `; over 4 s (add a shot): ${long.join(' ')}` : ''}`);

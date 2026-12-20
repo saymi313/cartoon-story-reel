@@ -146,6 +146,8 @@ const finalMat = new THREE.ShaderMaterial({
 function pass(mat, target) { quad.material = mat; renderer.setRenderTarget(target); renderer.render(quadScene, quadCam); }
 
 const GRADES = {
+  room:     { lift: [0.012, 0.010, 0.040], gain: [1.16, 1.08, 1.06], sat: 1.35, bloom: 0.2 },
+  room_red: { lift: [0.030, 0.000, 0.014], gain: [1.10, 0.80, 0.90], sat: 1.25, bloom: 0.22 },
   night:   { lift: [0.000, 0.010, 0.050], gain: [1.10, 1.14, 1.24], sat: 1.55, bloom: 0.22 },
   red:     { lift: [0.030, 0.000, 0.010], gain: [1.08, 0.78, 0.84], sat: 1.2, bloom: 0.2 },
   morning: { lift: [0.020, 0.030, 0.045], gain: [1.28, 1.26, 1.20], sat: 1.35, bloom: 0.18 },

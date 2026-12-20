@@ -1,0 +1,128 @@
+// Lean interpreter: turns TIMELINE (compiled from reel.json) into the SHOTS list main.js renders. No per-reel code.
+import * as THREE from 'three';
+import { TIMELINE } from './timeline.js';
+import { makeChar } from './toon.js';
+import { buildSet, makeProp, makeAtmos, makeShaft } from './sets.js';
+
+const lerp = (a, b, k) => a + (b - a) * k;
+const ss = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+const L3 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
+const pop = (t, t0, d = 0.45) => (t < t0 || t > t0 + d ? 0 : Math.sin(Math.PI * (t - t0) / d));
+const DEG = Math.PI / 180;
+const FACE = { cam: 0, right: Math.PI / 2, left: -Math.PI / 2, away: Math.PI, halfright: 0.6, halfleft: -0.6 };
+// village spots and the room live in world.js; every other set is built on demand far to the side
+const ORIGIN = { village: [0, 0, 2], tree: [0, 0, -10.8], room: [60, 0, -1.2] };
+const extra = {}, atmos = {};
+let shaft;
+
+// camera presets: [distance, camera height, target height, fov, yaw degrees]. 'head'-relative heights use h.
+const CAMS = {
+  close: [3.3, 2.1, 1.95, 36, 6], medium: [4.9, 2.1, 1.55, 40, -10], wide: [7.4, 2.5, 1.3, 44, 8], low: [3.9, 0.6, 1.8, 42, -14],
+  high: [5.0, 3.6, 1.2, 42, 16], feet: [2.9, 0.8, 0.25, 36, 0], side: [5.0, 1.9, 1.3, 42, 70], orbit: [4.6, 2.0, 1.5, 40, -28],
+  push: [7.0, 2.3, 1.6, 40, 4], over: [4.2, 2.45, 1.7, 40, 24], prop: [3.6, 2.0, 1.2, 38, -8],
+};
+
+function placeAll(world, sh, t) {
+  world.hideAll();
+  const mode = sh.mode;
+  world.setMode(mode === 'day' ? 'morning' : mode === 'warm' ? 'room' : mode, 1);
+  world.moonBeam.visible = sh.set === 'tree';
+  for (const s of Object.values(extra)) s.visible = false;
+  for (const a of Object.values(atmos)) a.obj.visible = false;
+  let O = ORIGIN[sh.set];
+  if (sh.set === 'room') { world.room.group.visible = true; world.room.clock.group.visible = true; }
+  if (!O) {
+    O = [120, 0, 0];
+    if (!extra[sh.set]) { extra[sh.set] = buildSet(sh.set); extra[sh.set].position.set(...O); world.root.add(extra[sh.set]); }
+    extra[sh.set].visible = true;
+  }
+  if (sh.atmos) {
+    const a = (atmos[sh.atmos] ||= makeAtmos(sh.atmos));
+    if (!a.obj.parent) world.root.add(a.obj);
+    a.obj.position.set(O[0], 0, O[2]); a.obj.visible = true; a.update(t);
+  }
+  shaft ||= makeShaft(); if (!shaft.parent) world.root.add(shaft);
+  shaft.visible = !!sh.shaft; shaft.position.set(O[0] - 1.6, 4, O[2] - 1.2);
+  return O;
+}
+
+function actor(world, a, O, t, sh) {
+  const c = (world.chars[a.who] ||= (() => { const n = makeChar(a.who); world.root.add(n.group); return n; })());
+  const does = a.do || [], u = (t - sh.t0) / (sh.t1 - sh.t0);
+  const moving = does.includes('walk') || does.includes('run'), ry = FACE[a.face || 'cam'];
+  const speed = does.includes('run') ? 2.6 : 1.1, d = moving ? speed * (t - sh.t0) - speed * (sh.t1 - sh.t0) / 2 : 0;
+  c.group.visible = true;
+  c.group.position.set(O[0] + (a.x || 0) + Math.sin(ry) * d, 0, O[2] + (a.z || 0) + Math.cos(ry) * d);
+  c.group.rotation.set(0, ry, 0);
+  c.setExpr(a.expr || 'neutral');
+  const gesture = does.find(x => ['point', 'beckon', 'hands_mouth', 'shrug', 'knock'].includes(x));
+  const pose = { t, headTilt: 0.06 * Math.sin(t * 1.3 + (a.x || 0)) };
+  if (moving) { pose.walk = (speed * (t - sh.t0) / 1.3) * Math.PI * 2 + 0.001; pose.lean = does.includes('run') ? 0.22 : 0.04; c.group.position.y = Math.abs(Math.sin(pose.walk)) * 0.06; }
+  if (gesture) { pose.gesture = gesture; pose.g = ss(0.05, 0.35, u); }
+  if (does.includes('talk')) pose.talk = 0.5 + 0.5 * Math.sin(t * 17) * Math.sin(t * 5.3);
+  if (does.includes('react')) pose.bounce = pop(t, sh.t0 + 0.25);
+  if (does.includes('armsUp')) pose.armsUp = 1;
+  if (does.includes('lookDown')) pose.lookDown = ss(0, 0.6, u);
+  if (does.includes('lantern')) pose.lantern = 0.85;
+  c.pose(pose);
+  if (does.includes('turn')) c.head.rotation.y = a.face === 'away' ? lerp(0, 2.4, ss(0.25, 0.65, u)) : lerp(-1.2, 0, ss(0.25, 0.65, u));
+  if (does.includes('lantern')) { const L = world.lantern; c.handR.add(L.group); L.group.position.set(0, -(L.grip ?? 0.47), 0); L.group.visible = true; L.setLit(0.55 - 0.1 * Math.sin(t * 19)); }
+  if (does.includes('backfeet')) { // read side-on: face 'right' or 'left', feet point the other way
+    c.setBackwardFeet?.(true);
+    for (const [leg, s] of [[c.parts.legL, -0.3], [c.parts.legR, 0.24]]) {
+      leg.hip.rotation.x = s; leg.ankle.rotation.x = -s; leg.foot.scale.setScalar(1.5);
+      for (const f of leg.foot.children) if (f.type === 'Group') f.rotation.y = Math.PI;
+    }
+  } else if (c.parts) { c.parts.legL.foot.scale.setScalar(1); c.parts.legR.foot.scale.setScalar(1); if (a.who === 'churail' || a.who === 'ammi') c.setBackwardFeet?.(false); }
+  return c;
+}
+
+const props = {};
+function placeProps(world, sh, O, t) {
+  for (const p of Object.values(props)) p.visible = false;
+  for (const q of sh.props || []) {
+    const key = q.p + (q.text || '') + (q.x || 0);
+    const g = (props[key] ||= makeProp(q.p, q.text));
+    if (!g.parent) world.root.add(g);
+    g.visible = true; g.position.set(O[0] + (q.x || 0), q.y || 0, O[2] + (q.z || 0));
+    g.scale.setScalar((q.s || 1) * (1 + 0.25 * pop(t, sh.t0 + 0.1, 0.35)));
+  }
+}
+
+let flashEl;
+function flash(t) {
+  if (!flashEl) { flashEl = document.createElement('div'); flashEl.style.cssText = 'position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen'; document.querySelector('#gl').after(flashEl); }
+  const hit = TIMELINE.flashes.find(f => t >= f.t && t < f.t + 0.3);
+  flashEl.style.background = hit ? hit.color : 'transparent';
+  flashEl.style.opacity = hit ? String(0.85 * (1 - (t - hit.t) / 0.3)) : '0';
+}
+
+export const SHOTS = TIMELINE.shots.map(sh => ({
+  name: sh.name, t0: sh.t0, t1: sh.t1, mode: sh.mode,
+  apply(world, t, u) {
+    const O = placeAll(world, sh, t);
+    const who = (sh.actors || []).map(a => actor(world, a, O, t, sh));
+    placeProps(world, sh, O, t);
+    flash(t);
+    const fi = Math.max(0, (sh.actors || []).findIndex(a => a.who === sh.on));
+    const prop = (sh.props || []).find(q => q.p === sh.on);
+    const focusObj = prop ? [O[0] + (prop.x || 0), 0, O[2] + (prop.z || 0)] : who[fi] ? who[fi].group.position.toArray() : [O[0], 0, O[2]];
+    let [d, cy, ty, fov, yaw] = CAMS[sh.cam];
+    if (prop) { const z = prop.s || 1; cy += 0.1; ty = (sh.cam === 'high' ? 0.9 : prop.p === 'sign' ? 1.6 : 0.95) * z; d = Math.max(d, 5.4) * z * 1.1; }
+    if (sh.set === 'room') d = Math.min(d, 5.2);
+    const dur = sh.t1 - sh.t0, k = 0.35 * ss(0, 1, u) + 0.65 * u;
+    // punch-in: a hard cut to a tighter framing inside longer shots keeps something changing every 1-1.5 s
+    const punched = dur > 2.2 && u > 0.55 && !['feet', 'push'].includes(sh.cam);
+    let dist = d * (sh.cam === 'push' ? lerp(1, 0.48, k) : lerp(1.06, 0.93, k));
+    if (punched) { dist *= 0.74; yaw *= -0.6; ty += 0.12; }
+    let yawR = yaw * DEG + (sh.cam === 'orbit' ? 0.9 * k : 0.08 * (k - 0.5));
+    const side = sh.cam === 'side' || sh.cam === 'over' ? 1 : 0;
+    const target = [focusObj[0], ty, focusObj[2]];
+    let pos = [target[0] + Math.sin(yawR) * dist, lerp(cy, cy + 0.12, side ? 0 : k), target[2] + Math.cos(yawR) * dist];
+    const shake = (sh.fx || []).includes('shake') ? Math.exp(-6 * Math.max(0, t - sh.t0)) * Math.sin(t * 60) : 0;
+    pos = [pos[0] + 0.12 * shake, pos[1] + 0.08 * shake, pos[2]];
+    const i = TIMELINE.shots.indexOf(sh);
+    return { pos, target, fov, roll: (i % 2 ? 3 : -3) * DEG * (0.6 + 0.4 * k), focus: Math.hypot(pos[0] - target[0], pos[1] - target[1], pos[2] - target[2]), aperture: 0.4,
+      grade: sh.mode === 'day' || sh.mode === 'warm' ? 'room' : sh.mode };
+  },
+}));

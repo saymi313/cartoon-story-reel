@@ -1,6 +1,6 @@
 ---
 name: cartoon-story-reel
-description: Turn any topic into a finished ~1-minute vertical storytelling reel (1080x1920, 30 fps) in a cartoon-3D explainer style, built entirely in three.js code, with a Kokoro voiceover, word-synced 1-2 word captions, synthesised sound design, and a mandatory critique agent that scores the render against the reference. Handles English and Hinglish (Roman captions, Devanagari for the Hindi voice). Use when the user gives a topic, story, fact, folk tale, history or "what if" and wants a reel, short, storytelling video or "video on X", e.g. "make a reel on the Mughal treasure", "1 min story about Bermuda triangle", "Hinglish horror reel on Pichal Peri".
+description: Suggest topics for, or turn any topic into a finished ~1-minute vertical storytelling reel (1080x1920, 30 fps) in a cartoon-3D explainer style, built entirely in three.js code, with a Kokoro voiceover, word-synced 1-2 word captions, synthesised sound design, and a mandatory critique agent that scores the render against the reference. Handles English and Hinglish (Roman captions, Devanagari for the Hindi voice). Use when the user gives a topic, story, fact, folk tale, history or "what if" and wants a reel, short, storytelling video or "video on X", e.g. "make a reel on the Mughal treasure", "1 min story about Bermuda triangle", "Hinglish horror reel on Pichal Peri".
 ---
 
 # Cartoon story reel
@@ -11,6 +11,11 @@ The engine was proven on "Ulte Pair" (`examples/ulte-pair/`, see `docs/contact_s
 
 Default length is **about 60 s** (the reference is 60.5 s). Use the user's length if they give one.
 Videos live in `$REEL_HOME/<slug>/` (default `~/reels`). Python is `$REEL_PY` (default `~/.reel-kit/venv`). Never build them inside a code repository, and never commit or push them.
+
+## Lean mode is the default
+**Read only `references/lean.md` and follow it** (one `reel.json` per reel, cheap on tokens). It starts by asking the user to **select the
+language and narrator voice**. Everything below is "full mode": use it only when the user asks for custom sets, new characters or the critique agent.
+In full mode too, ask language and narrator with selectable options first.
 
 ## 0. Read first
 `references/style.md` (the look), `references/script-formula.md` (the hook and the beats), `references/engine-api.md` (the code),

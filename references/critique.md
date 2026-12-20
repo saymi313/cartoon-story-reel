@@ -1,8 +1,8 @@
 # The critique agent (mandatory, before handing over)
 
-Always run this: after the first full render, a separate agent compares the render with the reference, frame by frame,
-and scores the style match. Then the lead fixes what it names and renders again. Repeat until the score is at least 8/10 (two rounds at most
-unless the user asks for more). Tell the user the score of each round.
+The user asks for this every time: after the first full render, a separate agent compares the render with the reference, frame by frame,
+and scores the style match. Then the lead fixes what it names and renders again. One round by default (the user chose speed); more only if asked.
+Tell the user the score.
 
 Spawn it with the Agent tool (general-purpose), giving it this prompt with the paths filled in:
 
@@ -11,12 +11,12 @@ You are a strict critique agent. The goal: a new vertical short must look like a
 Do NOT edit project files; write scratch images only to `<project>/review/`. Do not install anything.
 
 Inputs:
-- Reference style: `<skill>/references/style.md` (read first); target frames: the pictures in `<skill>/docs/`
-  (and `<project>/ref/ref.mp4` if the user supplied their own reference video).
+- Reference style: `<skill>/references/style.md` (read first); reference frames: `<skill>/references/ref_sheet_01.png`, `ref_sheet_03.png`,
+  `ref_pairA.png`, `ref_pairB.png` (and `<project>/ref/ref.mp4` if present: 1080x1920, 30 fps).
 - The draft: `<project>/out/<name>-DRAFT.mp4`, its shot plan `<project>/SHOTS.md`, its script `<project>/SCRIPT.md`.
 
 Method (ffmpeg is on PATH; look at every image you make):
-1. A 2 fps contact sheet of the draft (`fps=2,scale=216:384,tile=10x3`), compared with the target pictures.
+1. A 2 fps contact sheet of the draft (`fps=2,scale=216:384,tile=10x3`), compared with the reference sheets.
 2. Side-by-side pairs (reference | draft, 540x960 each) for: an object hero close-up, a face close-up, a full-body medium shot,
    an over-the-shoulder or depth shot, a top-down or high angle, a dark mood shot, a dissolve mid-way, and caption crops (y 1250–1450).
 3. Consecutive frames at every shot boundary and at caption switches: dissolve length (6 frames), hard caption switches, a camera that never stops.

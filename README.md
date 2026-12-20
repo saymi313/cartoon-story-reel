@@ -9,6 +9,18 @@ No video-generation model, no stock footage and no paid API for the video or voi
 
 <p align="center"><img src="docs/demo.gif" width="270" alt="15-second demo reel"></p>
 
+## New: lean mode, several reels per session
+
+The default now. One reel is one small `reel.json` file that picks from 14 ready-made sets, 6 characters, camera moves and music moods,
+so no new code is written per topic and far fewer tokens are used. Before it starts, you **select the language and narrator voice** from a list.
+
+- Claude can suggest 5 topics, then render the ones you pick one after another
+- Punch-in cuts, impact hits, flashes, weather effects and a mood-based music bed
+- Automatic checks and one contact sheet per reel
+- Works as a skill in Claude Code, and installs into Antigravity
+
+![lean mode contact sheet](docs/lean_sheet.jpg)
+
 ## What it does
 
 - Writes the script with a hook, escalation, twist and looping ending, in **English or Hinglish**
@@ -50,6 +62,15 @@ On Windows, run the commands below in Git Bash. Without Chrome, run `npx playwri
 ```bash
 git clone https://github.com/saymi313/cartoon-story-reel ~/.claude/skills/cartoon-story-reel
 ```
+
+**Using Google Antigravity instead?** Clone into its skills folder, then run `setup.sh` from there:
+
+```bash
+git clone https://github.com/saymi313/cartoon-story-reel ~/.gemini/config/skills/cartoon-story-reel
+bash ~/.gemini/config/skills/cartoon-story-reel/setup.sh
+```
+
+Then ask it to "make a reel about ...". The path comes from Antigravity's docs; this skill has not yet been tried inside Antigravity.
 
 **2. Install Kokoro and the Python packages** (one time)
 
@@ -111,6 +132,7 @@ To use your own recording instead, the skill fits it to length with `scripts/fit
 ```
 SKILL.md          the workflow Claude follows
 setup.sh          Kokoro and Python packages
+lean/             one-file reels: compiler, sets, sound, checks
 engine/           renderer, ink and depth-of-field pass, captions, character kit
 scripts/          new project, voice generation, voice fitting
 references/       style, script formula, engine API, voices, critique prompt
@@ -119,8 +141,7 @@ examples/         "Ulte Pair", the 15 s Hinglish demo above
 
 ## Status
 
-The demo was built with an earlier form of this pipeline and a voice recorded outside Kokoro. Kokoro voice generation and word
-timing have been tested in English and Hinglish; a full 60 s reel has not yet been produced end to end.
+Full 60 s reels have been rendered on Windows in both modes. macOS, Linux and Antigravity are untested.
 
 Built on [three.js](https://threejs.org), [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx),
 [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [Playwright](https://playwright.dev) and ffmpeg.

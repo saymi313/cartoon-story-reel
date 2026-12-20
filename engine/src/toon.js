@@ -331,15 +331,19 @@ const fy = thDeg => (thDeg - 20) / 140 * FS;
 const EYE = { phi: 19, th: 84 }; // dot eyes
 const MOUTH_TH = 104;
 
-function paintFace(g, kind, expr, glowOnly = false) {
+// blink: eyes shut. mouth 0..3: talking mouth opening (0 = the expression's own mouth).
+function paintFace(g, kind, expr, glowOnly = false, blink = false, mouth = 0) {
   g.clearRect(0, 0, FS, FS);
   const L = 19; // main ink line width (the reference's face lines are bold)
   g.lineCap = 'round'; g.lineJoin = 'round';
   const ex = [fx(-EYE.phi), fx(EYE.phi)], ey = fy(EYE.th), my = fy(MOUTH_TH);
-  const churail = kind === 'churail';
+  const churail = kind === 'churail', ammi = kind === 'ammi';
   const stroke = (col = INK, w = L) => { g.strokeStyle = col; g.lineWidth = w; g.stroke(); };
   const fill = col => { g.fillStyle = col; g.fill(); };
   const dot = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 6.29); fill(INK); };
+  const lid = (x, y = ey + 4, w = 27) => { g.beginPath(); g.moveTo(x - w, y - 2); g.quadraticCurveTo(x, y + 17, x + w, y - 2); stroke(INK, 12); };
+  const lashes = (x, y, r) => { if (!ammi) return; const o = x < FS / 2 ? -1 : 1; for (const [dx, dy] of [[1.5, -0.7], [1.6, 0]]) { g.beginPath(); g.moveTo(x + o * r * 0.7, y + dy * r * 0.5 - 6); g.lineTo(x + o * r * dx, y + dy * r - 6); stroke(INK, 8); } };
+  const eye = (x, y, r) => { if (blink) lid(x, y); else dot(x, y, r); lashes(x, y, r); };
   const brow = (x, y, tilt, len = 62, w = 12) => { // tilt > 0: inner end lower (angry); < 0: inner end higher (worried)
     for (const s of [-1, 1]) {
       const cx = x[s < 0 ? 0 : 1]; const inner = -s; // inner end points toward the nose
@@ -357,16 +361,17 @@ function paintFace(g, kind, expr, glowOnly = false) {
     g.restore();
   };
   const wideEyes = (r, pupil, look = 0) => {
-    for (const x of ex) { g.beginPath(); g.ellipse(x, ey, r, r * 1.12, 0, 0, 6.29); fill('#ffffff'); stroke(INK, 10); dot(x + look, ey + 4, pupil); }
+    for (const x of ex) { if (blink) { lid(x, ey, r); continue; } g.beginPath(); g.ellipse(x, ey, r, r * 1.12, 0, 0, 6.29); fill('#ffffff'); stroke(INK, 10); dot(x + look, ey + 4, pupil); }
   };
-  if (glowOnly) { // emissive map: only the churail's red eyes
+  if (glowOnly) { // emissive map: only the red eyes
     if (expr === 'grin') for (const x of ex) {
       const gr = g.createRadialGradient(x, ey, 0, x, ey, 40); gr.addColorStop(0, '#ffe0c0'); gr.addColorStop(0.35, '#ff3a1a'); gr.addColorStop(1, '#600000');
       g.beginPath(); g.ellipse(x, ey, 34, 30, 0, 0, 6.29); g.fillStyle = gr; g.fill();
     }
     return;
   }
-  if (churail) underEyes(expr === 'grin' ? 0.85 : 0.45);
+  if (churail) underEyes(expr === 'grin' ? 0.85 : expr === 'smile_evil' ? 0.7 : 0.45);
+  else if (ammi && (expr === 'grin' || expr === 'smile_evil')) underEyes(0.7);
 
   // moustaches (painted) and elder's white moustache
   const moustache = (col, rim) => {
@@ -381,34 +386,36 @@ function paintFace(g, kind, expr, glowOnly = false) {
   switch (expr) {
     case 'happy': {
       for (const x of ex) { g.beginPath(); g.arc(x, ey + 18, 32, Math.PI * 1.12, Math.PI * 1.88); stroke(INK, L); }
-      g.beginPath(); g.arc(fx(0), my - 50, 70, Math.PI * 0.2, Math.PI * 0.8); stroke(INK, L);
+      if (!mouth) { g.beginPath(); g.arc(fx(0), my - 50, 70, Math.PI * 0.2, Math.PI * 0.8); stroke(INK, L); }
       break;
     }
     case 'stern': {
-      for (const x of ex) dot(x, ey + 6, 22);
+      for (const x of ex) eye(x, ey + 6, 22);
       brow(ex, ey - 58, 1, 78, 15);
-      g.beginPath(); g.moveTo(fx(-9), my + 6); g.quadraticCurveTo(fx(0), my - 10, fx(9), my + 6); stroke(INK, L);
+      if (!mouth) { g.beginPath(); g.moveTo(fx(-9), my + 6); g.quadraticCurveTo(fx(0), my - 10, fx(9), my + 6); stroke(INK, L); }
       break;
     }
     case 'scared': {
       wideEyes(38, 15);
       brow(ex, ey - 78, -0.9, 60, 11);
-      g.beginPath(); g.moveTo(fx(-8), my); for (let i = 1; i <= 4; i++) g.lineTo(fx(-8 + i * 4), my + (i % 2 ? -10 : 0)); stroke(INK, 10);
+      if (!mouth) { g.beginPath(); g.moveTo(fx(-8), my); for (let i = 1; i <= 4; i++) g.lineTo(fx(-8 + i * 4), my + (i % 2 ? -10 : 0)); stroke(INK, 10); }
       sweat(fx(36), fy(62));
       break;
     }
     case 'terrified': {
       wideEyes(46, 11);
       brow(ex, ey - 92, -1.2, 64, 11);
-      g.beginPath(); g.ellipse(fx(0), my + 12, 30, 40, 0, 0, 6.29); fill('#3a1420'); stroke(INK, 10);
-      g.beginPath(); g.ellipse(fx(0), my + 34, 18, 12, 0, 0, 6.29); fill('#c8505a');
+      if (!mouth) {
+        g.beginPath(); g.ellipse(fx(0), my + 12, 30, 40, 0, 0, 6.29); fill('#3a1420'); stroke(INK, 10);
+        g.beginPath(); g.ellipse(fx(0), my + 34, 18, 12, 0, 0, 6.29); fill('#c8505a');
+      }
       sweat(fx(38), fy(60), 1.15); sweat(fx(-42), fy(70), 0.75);
       break;
     }
     case 'worried': {
-      for (const x of ex) dot(x, ey + 4, 21);
+      for (const x of ex) eye(x, ey + 4, 21);
       brow(ex, ey - 62, -0.9, 62, 12);
-      g.beginPath(); g.moveTo(fx(-10), my + 8); g.quadraticCurveTo(fx(-5), my - 8, fx(0), my + 2); g.quadraticCurveTo(fx(5), my + 10, fx(10), my - 2); stroke(INK, 11);
+      if (!mouth) { g.beginPath(); g.moveTo(fx(-10), my + 8); g.quadraticCurveTo(fx(-5), my - 8, fx(0), my + 2); g.quadraticCurveTo(fx(5), my + 10, fx(10), my - 2); stroke(INK, 11); }
       break;
     }
     case 'grin': { // the churail's evil grin: red eyes, too-wide teeth rectangle
@@ -425,21 +432,49 @@ function paintFace(g, kind, expr, glowOnly = false) {
       path(); stroke(INK, 11);
       break;
     }
+    case 'sleep': {
+      for (const x of ex) { lid(x, ey + 6, 30); lashes(x, ey + 14, 24); }
+      if (!mouth) { g.beginPath(); g.ellipse(fx(0), my + 2, 11, 9, 0, 0, 6.29); fill('#5a2a34'); stroke(INK, 7); }
+      break;
+    }
+    case 'relieved': {
+      for (const x of ex) lid(x, ey + 2, 30);
+      brow(ex, ey - 62, -0.45, 60, 11);
+      if (!mouth) { g.beginPath(); g.moveTo(fx(-11), my - 8); g.quadraticCurveTo(fx(0), my + 2, fx(11), my - 8); g.quadraticCurveTo(fx(0), my + 40, fx(-11), my - 8); g.closePath(); fill('#5a2030'); stroke(INK, 10); }
+      sweat(fx(38), fy(62), 0.8);
+      break;
+    }
+    case 'smile_evil': { // friendly-wrong: unblinking pin-glint eyes and a closed smile that is far too wide
+      for (const x of ex) { dot(x, ey + 2, 27); g.beginPath(); g.arc(x + 8, ey - 7, 6, 0, 6.29); fill('#ffffff'); lashes(x, ey, 27); }
+      brow(ex, ey - 68, -0.35, 66, 9);
+      if (!mouth) {
+        const y = my - 22;
+        g.beginPath(); g.moveTo(fx(-37), y - 16); g.bezierCurveTo(fx(-26), y + 62, fx(26), y + 62, fx(37), y - 16); g.bezierCurveTo(fx(20), y + 28, fx(-20), y + 28, fx(-37), y - 16); g.closePath(); fill('#2a0a14'); stroke(INK, 11);
+        for (const d of [-1, 1]) { g.beginPath(); g.moveTo(fx(d * 40), y - 6); g.quadraticCurveTo(fx(d * 36), y - 26, fx(d * 31), y - 28); stroke(INK, 9); }
+      }
+      break;
+    }
     case 'blank': {
-      for (const x of ex) dot(x, ey + 4, 19);
+      for (const x of ex) eye(x, ey + 4, 19);
+      if (mouth) break;
       if (!churail) { g.beginPath(); g.moveTo(fx(-5), my); g.lineTo(fx(5), my); stroke(INK, 10); }
       else { g.beginPath(); g.moveTo(fx(-4), my + 4); g.lineTo(fx(4), my + 4); stroke(INK, 7); }
       break;
     }
     default: { // neutral
-      for (const x of ex) dot(x, ey + 4, 21);
-      g.beginPath(); g.moveTo(fx(-8), my); g.quadraticCurveTo(fx(0), my + 12, fx(8), my); stroke(INK, L);
+      for (const x of ex) eye(x, ey + 4, 21);
+      if (!mouth) { g.beginPath(); g.moveTo(fx(-8), my); g.quadraticCurveTo(fx(0), my + 12, fx(8), my); stroke(INK, L); }
     }
+  }
+  if (mouth && expr !== 'grin') { // talking
+    const w = [0, 24, 30, 36][mouth], h = [0, 13, 27, 42][mouth], y = my + 4 + h * 0.3;
+    g.beginPath(); g.ellipse(fx(0), y, w, h, 0, 0, 6.29); fill('#3a1420'); stroke(INK, 10);
+    if (mouth > 1) { g.beginPath(); g.ellipse(fx(0), y + h * 0.55, w * 0.55, h * 0.3, 0, 0, 6.29); fill('#c8505a'); }
   }
   if (kind === 'villagerB') moustache('#1c1620', INK);
   if (kind === 'elder' && expr !== 'grin') moustache('#f4f1ea', '#8b877e');
   // soft blush for the living
-  if (!churail && (expr === 'happy' || expr === 'neutral')) for (const s of [-1, 1]) { const x = fx(s * 30), y = fy(98); const gr = g.createRadialGradient(x, y, 0, x, y, 40); gr.addColorStop(0, 'rgba(240,120,110,0.28)'); gr.addColorStop(1, 'rgba(240,120,110,0)'); g.fillStyle = gr; g.fillRect(x - 40, y - 40, 80, 80); }
+  if (!churail && (expr === 'happy' || expr === 'neutral' || expr === 'relieved' || (ammi && expr === 'sleep'))) for (const s of [-1, 1]) { const x = fx(s * 30), y = fy(98); const gr = g.createRadialGradient(x, y, 0, x, y, 40); gr.addColorStop(0, 'rgba(240,120,110,0.28)'); gr.addColorStop(1, 'rgba(240,120,110,0)'); g.fillStyle = gr; g.fillRect(x - 40, y - 40, 80, 80); }
 }
 
 function faceGeom(R) {
@@ -468,6 +503,31 @@ function hairTex(col, seed, { strands = 26, edge = true, part = null } = {}) {
   if (part != null) inkLine(g, [[part * W, 0], [part * W + 6, H * 0.45]], 6, INK, 0.8);
   if (edge) { g.fillStyle = INK; g.fillRect(0, H - 12, W, 12); }
   grain(g, W, H, r, 2500, 0.08, 2);
+  return texFrom(c, false);
+}
+
+// the churail's hair: blue-black with many drawn strands and a broken, wavy sheen
+function longHairTex(seed) {
+  const W = 1024, H = 512, c = canvas(W, H), g = c.getContext('2d'), r = rng(seed);
+  g.fillStyle = '#120e1c'; g.fillRect(0, 0, W, H);
+  const strand = (col, w, n) => { for (let i = 0; i < n; i++) { const x = r() * W, ph = r() * 6, amp = 4 + r() * 10, y0 = r() * H * 0.34 - H * 0.18, y1 = H * (0.6 + r() * 0.4); const pts = []; for (let k = 0; k <= 10; k++) { const y = lerp(y0, y1, k / 10); pts.push([x + Math.sin(y * 0.018 + ph) * amp, y]); } inkLine(g, pts, w, col); } };
+  strand('#2e2650', 6, 90); strand('#000000', 7, 70); strand('#4a3f78', 3.5, 55);
+  for (const [yy, a, col] of [[0.24, 0.85, '#8b80c4'], [0.66, 0.45, '#6a5ea6']]) for (let i = 0; i < 150; i++) { // sheen: short bright dashes along a wavy band
+    const x = r() * W, y = H * yy + Math.sin(x * 0.025) * 20 + (r() - 0.5) * 26, len = 18 + r() * 36;
+    inkLine(g, [[x, y - len / 2], [x + 3, y + len / 2]], 2.5 + r() * 3, col, a * (0.35 + r() * 0.65));
+  }
+  grain(g, W, H, r, 5000, 0.08, 2);
+  return texFrom(c, false);
+}
+
+function dupattaTex(col, seed) { // soft folds and a gold-and-ink border along the lower edge
+  const W = 512, H = 256, c = canvas(W, H), g = c.getContext('2d'), r = rng(seed);
+  g.fillStyle = col; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 26; i++) { const x = r() * W; g.strokeStyle = r() < 0.5 ? 'rgba(255,190,200,0.16)' : 'rgba(30,0,20,0.18)'; g.lineWidth = 6 + r() * 10; g.beginPath(); g.moveTo(x, r() * H * 0.4); g.quadraticCurveTo(x + (r() - 0.5) * 40, H * 0.6, x + (r() - 0.5) * 30, H); g.stroke(); }
+  g.fillStyle = '#d9a83c'; g.fillRect(0, H - 24, W, 16);
+  inkLine(g, [[0, H - 25], [W, H - 25]], 4, INK, 0.8); g.fillStyle = INK; g.fillRect(0, H - 8, W, 8);
+  for (let x = 8; x < W; x += 24) { g.beginPath(); g.arc(x, H - 36, 4, 0, 6.29); g.fillStyle = '#d9a83c'; g.fill(); }
+  grain(g, W, H, r, 3000, 0.07, 2);
   return texFrom(c, false);
 }
 
@@ -556,6 +616,7 @@ const KINDS = {
   churail:   { skin: '#d3d7d9', body: '#e7e1d1', hair: '#0e0c14', seed: 303, expr: 'blank' },
   villagerA: { skin: '#f0cfa2', body: '#e9b630', hair: '#201a1c', shoe: '#4a3020', seed: 404, expr: 'worried' },
   villagerB: { skin: '#f7e5c6', body: '#7a46b0', hair: '#1e1a22', shoe: '#3a2a22', seed: 505, expr: 'worried' },
+  ammi:      { skin: '#f8d3ae', body: '#2f8a55', dupatta: '#8c2338', legs: '#e8dcc0', hair: '#2a1a16', seed: 606, expr: 'neutral' },
 };
 
 // heights (metres, world): head centre 2.2, head radius 0.56 (egg, y x1.06) => head ~43% of total height
@@ -565,13 +626,14 @@ const UPPER = 0.36, FORE = 0.34, THIGH = 0.38, SHIN = 0.36, LIMB_R = 0.02;
 
 export function makeChar(kind) {
   const K = KINDS[kind] || KINDS.ali;
-  const churail = kind === 'churail';
-  const R = rng(K.seed);
+  const churail = kind === 'churail', ammi = kind === 'ammi';
+  const barefoot = churail || ammi;
   const ink = new THREE.MeshBasicMaterial({ color: new THREE.Color(INK) }); // stick limbs and ball hands: flat pure ink
   const group = new THREE.Group(); group.name = 'char_' + kind;
   const root = new THREE.Group(); group.add(root);          // bob / overall
   const torso = new THREE.Group(); torso.position.y = TORSO_Y; root.add(torso);
   const skinMat = toonMat(K.skin, churail ? { map: skinTex(K.skin, K.seed + 1, true) } : {});
+  let chest; // the body mesh that breathes
 
   // ---- body (bean)
   if (churail) {
@@ -592,13 +654,22 @@ export function makeChar(kind) {
     }
     geo.computeVertexNormals();
     const body = new THREE.Mesh(geo, toonMat(K.body, { map: kameezTex(K.body, K.seed, { placket: false, dress: true }), side: THREE.DoubleSide }));
-    torso.add(body);
+    torso.add(body); chest = body;
     // dupatta: an off-white shawl over the shoulders with two tails in front
     const dup = new THREE.Mesh(latheGeom([[0.36, 0.6], [0.4, 0.68], [0.37, 0.82], [0.27, 0.95], [0.18, 1.0]], 40), toonMat('#efe9da', { map: kameezTex('#efe9da', 77, { placket: false, dress: true }), side: THREE.DoubleSide }));
     torso.add(dup);
     for (const s of [-1, 1]) {
       const tail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.7, 0.03), toonMat('#ece5d4'));
       tail.position.set(s * 0.2, 0.35, 0.31); tail.rotation.set(-0.12, 0, s * 0.06); torso.add(tail);
+    }
+  } else if (ammi) {
+    // knee-length green kameez, maroon dupatta over the shoulders with one tail in front and one behind
+    chest = new THREE.Mesh(beanGeom(1.34, 0.45, 0.3, { y0: -0.31, pow: 0.55, flare: 0.07 }), toonMat(K.body, { map: kameezTex(K.body, K.seed, { buttons: 3, trim: '#d9a83c', emb: '#e8c25a' }), side: THREE.DoubleSide }));
+    torso.add(chest);
+    const dm = toonMat('#ffffff', { map: dupattaTex(K.dupatta, 12), side: THREE.DoubleSide });
+    torso.add(new THREE.Mesh(latheGeom([[0.39, 0.6], [0.4, 0.7], [0.36, 0.84], [0.26, 0.96], [0.17, 1.02]], 40), dm));
+    for (const [x, z, h, y, rx] of [[0.23, 0.37, 0.72, 0.33, -0.12], [-0.2, -0.4, 0.8, 0.3, 0.1]]) {
+      const tail = new THREE.Mesh(new THREE.BoxGeometry(0.17, h, 0.025), dm); tail.position.set(x, y, z); tail.rotation.set(rx, 0, x > 0 ? 0.07 : -0.07); torso.add(tail);
     }
   } else {
     const geo = beanGeom(1.08, 0.43, 0.3, { y0: -0.05 });
@@ -607,7 +678,7 @@ export function makeChar(kind) {
       trim: kind === 'villagerA' ? '#b07a18' : kind === 'villagerB' ? '#4e2a78' : null,
       emb: kind === 'villagerB' ? '#e2c05a' : null,
     });
-    torso.add(new THREE.Mesh(geo, toonMat(K.body, { map: tex })));
+    chest = new THREE.Mesh(geo, toonMat(K.body, { map: tex })); torso.add(chest);
     if (kind === 'elder') { // brown waistcoat over the white kameez, open at the front
       const prof = []; for (let i = 0; i <= 14; i++) { const k = i / 14, y = lerp(0.3, 0.98, k); const a = -Math.PI / 2 + Math.PI * (y + 0.05) / 1.08; prof.push([lerp(0.43, 0.3, (y + 0.05) / 1.08) * Math.pow(Math.max(0, Math.cos(a)), 0.75) * 1.05 + 0.012, y - 0.05]); }
       const gap = 0.42;
@@ -630,14 +701,21 @@ export function makeChar(kind) {
   const face = new THREE.Mesh(faceGeom(HR * 1.004), faceMat); face.renderOrder = 2; skull.add(face);
   // red eye glows (churail)
   const eyeGlows = [];
-  if (churail) for (const s of [-1, 1]) {
+  if (barefoot) for (const s of [-1, 1]) {
     const gl = makeGlow('#ff2a10', 0.55, 0.0); headPoint(HR * 1.05, s * EYE.phi, EYE.th, gl.position); skull.add(gl); eyeGlows.push(gl);
   }
 
   // ---- hair and headwear
-  const hairMat = toonMat(K.hair, { map: hairTex(K.hair, K.seed + 7, { part: kind === 'ali' ? 0.42 : churail ? 0.5 : null }), side: THREE.DoubleSide });
+  const hairMat = churail ? toonMat('#ffffff', { map: longHairTex(K.seed + 7), side: THREE.DoubleSide })
+    : toonMat(K.hair, { map: hairTex(K.hair, K.seed + 7, { part: kind === 'ali' ? 0.42 : ammi ? 0.5 : null }), side: THREE.DoubleSide });
   const capR = (phi, th) => HR * 1.05;
-  if (kind === 'ali') {
+  if (ammi) {
+    // centre-parted hair, the maroon dupatta drawn over it and falling behind to the shoulders
+    skull.add(new THREE.Mesh(shellGeom({ phi0: -Math.PI, phi1: Math.PI, th0: 0, th1: phi => lerp(deg(116), deg(47), sstep(-0.2, 1, Math.cos(phi))), rad: capR }), hairMat));
+    const dm = toonMat('#ffffff', { map: dupattaTex(K.dupatta, 8), side: THREE.DoubleSide });
+    skull.add(new THREE.Mesh(shellGeom({ phi0: -Math.PI, phi1: Math.PI, th0: 0, su: 96, th1: phi => { const a = Math.abs(phi); return a < deg(80) ? lerp(deg(29), deg(146), sstep(deg(8), deg(80), a)) : lerp(deg(146), deg(164), sstep(deg(80), deg(180), a)); }, rad: (phi, th) => HR * (1.12 + 0.05 * sstep(deg(90), deg(160), th)) }), dm));
+    skull.add(new THREE.Mesh(latheGeom([[HR * 0.86, -0.82], [HR * 1.02, -0.58], [HR * 1.1, -0.3], [HR * 1.16, -0.02]], 40, Math.PI * 0.5 + 0.15, Math.PI - 0.3), dm));
+  } else if (kind === 'ali') {
     // side-parted cap with a fringe swept across the forehead
     skull.add(new THREE.Mesh(shellGeom({ phi0: -Math.PI, phi1: Math.PI, th0: 0, th1: phi => { const f = Math.cos(phi); return lerp(deg(108), deg(54), sstep(-0.2, 1, f)) + (phi > 0 ? deg(6) * f : -deg(4) * f); }, rad: capR }), hairMat));
   } else if (kind === 'villagerA' || kind === 'villagerB') {
@@ -647,7 +725,7 @@ export function makeChar(kind) {
     skull.add(new THREE.Mesh(shellGeom({ phi0: -Math.PI, phi1: Math.PI, th0: deg(40), th1: phi => lerp(deg(100), deg(62), sstep(0, 1, Math.cos(phi))), rad: capR }), hairMat));
   } else if (churail) {
     // centre-parted cap; hair frames the face and falls low at the sides
-    skull.add(new THREE.Mesh(shellGeom({ phi0: -Math.PI, phi1: Math.PI, th0: 0, th1: phi => { const a = Math.abs(phi); return a < deg(62) ? lerp(deg(42), deg(150), sstep(deg(8), deg(62), a)) : deg(160); }, rad: (phi, th) => HR * (1.05 + 0.06 * sstep(deg(70), deg(160), th)) }), hairMat));
+    skull.add(new THREE.Mesh(shellGeom({ phi0: -Math.PI, phi1: Math.PI, th0: 0, th1: phi => { const a = Math.abs(phi); return a < deg(62) ? lerp(deg(42), deg(150), sstep(deg(8), deg(62), a)) : deg(160); }, su: 144, rad: (phi, th) => HR * (1.05 + 0.06 * sstep(deg(70), deg(160), th)) }), hairMat));
   }
 
   if (kind === 'elder') { // white pagri (turban): wrapped lathe, tilted back so the front rises over the brow, with a small fan (turra)
@@ -672,23 +750,20 @@ export function makeChar(kind) {
     topi.position.y = 0.47 / HEGG; topi.scale.y = 1 / HEGG; topi.rotation.x = -0.12; skull.add(topi);
   }
 
-  // churail long hair: back-of-head curtain to the shoulders (turns with the head), plus a body curtain to the waist (stays)
+  // churail long hair: a head curtain to the neck (turns with the head), plus a body curtain to the waist (stays)
   if (churail) {
-    const backHead = new THREE.Mesh(shellGeom({
-      phi0: deg(70), phi1: deg(290), su: 40, sv: 18, th0: deg(60), th1: deg(178),
-      rad: (phi, th) => HR * (1.06 + 0.12 * sstep(deg(90), deg(178), th)),
-    }), hairMat);
-    skull.add(backHead);
     // hanging sheet behind the head, from the nape down past the shoulders: a half tube widening downward
     const mkCurtain = (top, bot, r0, r1, a0, a1, z0) => {
       const prof = [];
-      for (let i = 0; i <= 12; i++) { const k = i / 12; prof.push([lerp(r0, r1, Math.pow(k, 0.7)) + Math.sin(k * 9) * 0.008, lerp(top, bot, k)]); }
+      for (let i = 0; i <= 12; i++) { const k = i / 12; const y = lerp(top, bot, k), dome = top > 0 && top < 0.5; // the head curtain follows the skull above the ears, so it has no ledge
+        const rr = dome ? (y > 0 ? Math.sqrt(Math.max(0, r0 * r0 - y * y)) : lerp(r0, r1, Math.pow(y / bot, 0.7))) : lerp(r0, r1, Math.pow(k, 0.7)) + Math.sin(k * 9) * 0.008;
+        prof.push([rr, y]); }
       prof.reverse();
-      const g = latheGeom(prof, 36, a0, a1 - a0);
+      const g = latheGeom(prof, 72, a0, a1 - a0);
       const p = g.attributes.position, rr = rng(1234 + Math.round(top * 100));
       const jag = []; for (let i = 0; i < 40; i++) jag.push(rr());
-      for (let i = 0; i < p.count; i++) { // ragged ends of the hair
-        const y = p.getY(i); if (y < bot + 0.12) { const a = Math.atan2(p.getX(i), p.getZ(i)); const k = Math.floor((a + Math.PI) / (2 * Math.PI) * 30) % 30; p.setY(i, y + (1 - (y - bot) / 0.12) * (jag[k] - 0.3) * 0.12); }
+      for (let i = 0; i < p.count; i++) { // ragged ends of the hair: long and short points
+        const y = p.getY(i); if (y < bot + 0.16) { const a = Math.atan2(p.getX(i), p.getZ(i)); const k = Math.floor((a + Math.PI) / (2 * Math.PI) * 36) % 36; p.setY(i, y + (1 - (y - bot) / 0.16) * ((k % 2 ? 0.1 : -0.07) + (jag[k] - 0.5) * 0.12)); }
         p.setZ(i, p.getZ(i) + z0);
       }
       g.computeVertexNormals();
@@ -698,17 +773,32 @@ export function makeChar(kind) {
     // lathe phi is measured from +z toward +x, so phi = pi is the back (-z)
     const hc = new THREE.Mesh();
     hc.material = hairMat;
-    hc.geometry = mkCurtain(0.0, -0.78 / HEGG, HR * 1.1, HR * 0.95, Math.PI * 0.5 + 0.2, Math.PI * 1.5 - 0.2, 0);
+    hc.geometry = mkCurtain(0.3, -0.78 / HEGG, HR * 1.075, HR * 0.95, Math.PI * 0.5 + 0.2, Math.PI * 1.5 - 0.2, 0);
     skull.add(hc);
     // body-attached: from the shoulders to the waist, wrapping the back of the dress
     const bc = new THREE.Mesh(mkCurtain(0.95, 0.12, 0.43, 0.48, Math.PI * 0.5 + 0.15, Math.PI * 1.5 - 0.15, -0.02), hairMat);
     torso.add(bc);
+    // loose tapered locks over the curtains, ending at uneven lengths, so the back is not one flat slab
+    const sheenMat = toonMat('#2a2248'), lr = rng(4321);
+    const lockTex = hairMat.map.clone(); lockTex.center.set(0.5, 0.5); lockTex.rotation = Math.PI / 2; lockTex.needsUpdate = true;
+    const lockMat = toonMat('#ffffff', { map: lockTex });
+    const tuft = (parent, r0, r1, top, bot, z0, w) => {
+      for (let i = 0; i < 11; i++) {
+        const a = Math.PI + (i / 10 - 0.5) * 2.5 + (lr() - 0.5) * 0.12, end = bot - lr() * 0.2 + 0.03, wav = (lr() - 0.5) * 0.14;
+        const pts = [0, 0.34, 0.67, 1].map((k, j) => { const rr = lerp(r0, r1, Math.pow(k, 0.7)) + 0.012 + (j === 3 ? 0.025 : 0), aa = a + (j % 2 ? wav : -wav * 0.4) * k; return new THREE.Vector3(Math.sin(aa) * rr, lerp(top, end, k), Math.cos(aa) * rr + z0); });
+        const curve = new THREE.CatmullRomCurve3(pts), seg = 20, sides = 6, tg = new THREE.TubeGeometry(curve, seg, w, sides, false), p = tg.attributes.position, c = new THREE.Vector3(), v = new THREE.Vector3();
+        for (let s = 0; s <= seg; s++) { curve.getPointAt(s / seg, c); const k = 1 - 0.94 * Math.pow(s / seg, 1.6); for (let q = 0; q <= sides; q++) { const n = s * (sides + 1) + q; v.fromBufferAttribute(p, n).sub(c).multiplyScalar(k).add(c); p.setXYZ(n, v.x, v.y, v.z); } }
+        parent.add(new THREE.Mesh(tg, i % 2 ? sheenMat : lockMat));
+      }
+    };
+    tuft(skull, HR * 1.1, HR * 0.95, -0.05, -0.8 / HEGG, 0, 0.04);
+    tuft(torso, 0.43, 0.48, 0.85, 0.14, -0.02, 0.045);
     // two long front locks framing the face (turn with the head)
     for (const s of [-1, 1]) {
       const pts = [headPoint(HR * 1.06, s * 66, 70), headPoint(HR * 1.16, s * 72, 120), headPoint(HR * 1.12, s * 68, 165), new THREE.Vector3(s * HR * 0.62, -HR * 1.55, HR * 0.28), new THREE.Vector3(s * HR * 0.6, -HR * 2.05, HR * 0.3)];
       const curve = new THREE.CatmullRomCurve3(pts);
       const tg = new THREE.TubeGeometry(curve, 30, 0.075, 8, false);
-      const lock = new THREE.Mesh(tg, hairMat); lock.scale.z = 1; skull.add(lock);
+      skull.add(new THREE.Mesh(tg, lockMat));
     }
   }
 
@@ -733,8 +823,28 @@ export function makeChar(kind) {
 
   // ---- legs: hip -> knee -> ankle -> foot
   const legMat = churail ? skinMat : ink;
+  const shalwarMat = ammi ? toonMat(K.legs) : null;
+  const feet = [];
   const legR_ = churail ? 0.03 : LIMB_R;
-  const shoeMat = churail ? null : toonMat(K.shoe);
+  const shoeMat = barefoot ? null : toonMat(K.shoe);
+  // a bare foot, built the normal way round (toes +z, big toe on the inner side); turned 180 degrees it is "ulta"
+  // backward feet are also splayed a little, so the toes peek out past the heel even from the front
+  const turnFoot = (f, s, back) => { f.rotation.y = back ? Math.PI - s * 0.5 : 0; };
+  const mkBareFoot = (foot, s) => {
+    const f = new THREE.Group(); foot.add(f);
+    const sole = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), skinMat); sole.scale.set(0.085, 0.05, 0.16); sole.position.set(0, -0.045, 0.1); f.add(sole);
+    const heel = new THREE.Mesh(new THREE.SphereGeometry(0.068, 20, 14), skinMat); heel.position.set(0, -0.04, -0.03); f.add(heel);
+    const ankleBone = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), skinMat); f.add(ankleBone);
+    const toes = [[0.045, 0.034, 0.268], [0.004, 0.026, 0.272], [-0.03, 0.024, 0.262], [-0.06, 0.022, 0.246], [-0.085, 0.019, 0.224]];
+    const nailMat = toonMat(ammi ? '#a8324a' : '#efe6d8'), k = ammi ? 1.2 : 1;
+    for (const [x, r, z] of toes) {
+      const toe = new THREE.Mesh(new THREE.SphereGeometry(r * 1.12, 14, 10), skinMat); toe.position.set(x * k * -s * 1.08, -0.065, z + 0.01); toe.scale.set(1, 0.85, 1.15); f.add(toe);
+      const nail = new THREE.Mesh(new THREE.SphereGeometry(r * 0.55 * k, 10, 8), nailMat); nail.position.set(x * k * -s, -0.05, z + r * 0.75); nail.scale.set(1, 0.45, 0.7); f.add(nail);
+    }
+    if (ammi) { f.scale.setScalar(1.18); f.position.y = 0.015; }
+    feet.push({ f, s });
+    turnFoot(f, s, churail);
+  };
   const mkLeg = s => {
     const hip = new THREE.Group(); hip.position.set(s * 0.15, HIP_Y, 0); root.add(hip);
     hip.add(new THREE.Mesh(stickGeom(THIGH, legR_), legMat));
@@ -742,21 +852,13 @@ export function makeChar(kind) {
     knee.add(new THREE.Mesh(stickGeom(SHIN, legR_), legMat));
     const ankle = new THREE.Group(); ankle.position.y = -SHIN; knee.add(ankle);
     const foot = new THREE.Group(); ankle.add(foot);
-    if (churail) {
-      // BACKWARD bare foot: built as a normal foot (toes +z, big toe on the inner side) then turned 180 degrees,
-      // so the heel points forward and the toes point back.
-      const f = new THREE.Group(); foot.add(f);
-      const sole = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), skinMat); sole.scale.set(0.085, 0.05, 0.16); sole.position.set(0, -0.045, 0.1); f.add(sole);
-      const heel = new THREE.Mesh(new THREE.SphereGeometry(0.068, 20, 14), skinMat); heel.position.set(0, -0.04, -0.03); f.add(heel);
-      const ankleBone = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), skinMat); ankleBone.position.set(0, 0.0, 0.0); f.add(ankleBone);
-      const toes = [[0.045, 0.034, 0.268], [0.004, 0.026, 0.272], [-0.03, 0.024, 0.262], [-0.06, 0.022, 0.246], [-0.085, 0.019, 0.224]];
-      const nailMat = toonMat('#6b6258');
-      for (const [x, r, z] of toes) {
-        const toe = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), skinMat); toe.position.set(x * -s, -0.065, z); toe.scale.set(1, 0.85, 1.15); f.add(toe);
-        const nail = new THREE.Mesh(new THREE.SphereGeometry(r * 0.55, 10, 8), nailMat); nail.position.set(x * -s, -0.05, z + r * 0.75); nail.scale.set(1, 0.45, 0.7); f.add(nail);
+    if (barefoot) {
+      mkBareFoot(foot, s);
+      if (ammi) { // loose shalwar ending above a bare ankle
+        const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.085, THIGH, 16), shalwarMat); thigh.position.y = -THIGH / 2; hip.add(thigh);
+        const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.06, SHIN - 0.08, 16), shalwarMat); shin.position.y = -(SHIN - 0.08) / 2; knee.add(shin);
+        const shank = new THREE.Mesh(stickGeom(0.1, 0.034), skinMat); shank.position.y = -(SHIN - 0.1); knee.add(shank);
       }
-      // dirt on the sole edge
-      f.rotation.y = Math.PI;
     } else {
       const shoe = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), shoeMat); shoe.scale.set(0.1, 0.075, 0.17); shoe.position.set(0, -0.02, 0.06); foot.add(shoe);
       const sole = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 24), toonMat(shadeHex(K.shoe, -0.15))); sole.scale.set(0.1, 0.025, 0.17); sole.position.set(0, -0.075, 0.06); foot.add(sole);
@@ -765,39 +867,84 @@ export function makeChar(kind) {
     return { hip, knee, ankle, foot };
   };
   const legL = mkLeg(1), legR = mkLeg(-1);
+  const setBackwardFeet = on => { for (const { f, s } of feet) turnFoot(f, s, on); };
+  // one extra finger on the right hand, shown while pointing or beckoning
+  const digit = new THREE.Mesh(stickGeom(0.13, 0.024), handMat); digit.visible = false; armR.hand.add(digit);
 
   group.traverse(o => { if (o.isMesh && o.layers.mask === 1) o.castShadow = true; });
 
-  // ---- expressions (cached textures per expression)
+  // ---- expressions (cached textures per expression, blink state and mouth opening)
   const cache = new Map();
-  let cur = null;
-  function setExpr(name) {
-    if (name === cur) return;
-    cur = name;
-    if (!cache.has(name)) {
-      const fc = canvas(FS); paintFace(fc.getContext('2d'), kind, name);
+  let cur = null, blinking = false, mouthLv = 0, shown = '';
+  function applyFace() {
+    const b = blinking && !['happy', 'sleep', 'relieved', 'grin', 'smile_evil'].includes(cur);
+    const m = cur === 'grin' ? 0 : mouthLv;
+    const key = cur + '|' + (b ? 1 : 0) + '|' + m;
+    if (key === shown) return;
+    shown = key;
+    if (!cache.has(key)) {
+      const fc = canvas(FS); paintFace(fc.getContext('2d'), kind, cur, false, b, m);
       const ft = new THREE.CanvasTexture(fc); ft.colorSpace = THREE.SRGBColorSpace; ft.anisotropy = 8;
       let gt = null;
-      if (churail && name === 'grin') { const gc = canvas(FS); paintFace(gc.getContext('2d'), kind, name, true); gt = new THREE.CanvasTexture(gc); gt.colorSpace = THREE.SRGBColorSpace; }
-      cache.set(name, { ft, gt });
+      if (barefoot && cur === 'grin') { const gc = canvas(FS); paintFace(gc.getContext('2d'), kind, cur, true); gt = new THREE.CanvasTexture(gc); gt.colorSpace = THREE.SRGBColorSpace; }
+      cache.set(key, { ft, gt });
     }
-    const { ft, gt } = cache.get(name);
+    const { ft, gt } = cache.get(key);
     faceMat.map = ft;
     faceMat.emissiveMap = gt || glowMapTex;
     faceMat.emissive.set(gt ? '#ffffff' : '#000000');
     faceMat.emissiveIntensity = gt ? 2.2 : 0;
     faceMat.needsUpdate = true;
-    for (const gl of eyeGlows) gl.material.opacity = name === 'grin' ? 0.9 : 0;
+    for (const gl of eyeGlows) gl.material.opacity = cur === 'grin' ? 0.9 : 0;
   }
+  function setExpr(name) { cur = name; applyFace(); }
   setExpr(K.expr);
 
+  // ---- acting helpers
+  const qTmp = new THREE.Quaternion(), qS = new THREE.Quaternion(), qE = new THREE.Quaternion();
+  const DOWN = new THREE.Vector3(0, -1, 0);
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  function setStretch(A, k) { // cartoon arm stretch, so a hand can reach past the big head
+    A.sh.children[0].scale.y = A.el.children[0].scale.y = k;
+    A.el.position.y = -UPPER * k; A.hand.position.y = -FORE * k;
+  }
+  // two-bone reach: blend the arm from its posed angles toward a hand position (torso space), along a soft arc
+  function reach(A, s, goal, pole, g) {
+    if (g <= 0) return;
+    const e = sstep(0, 1, g), w = sstep(0, 0.3, g), S = A.sh.position;
+    const rest = V(0, -UPPER, 0).applyQuaternion(A.sh.quaternion).add(S).add(V(0, -FORE, 0).applyQuaternion(qTmp.copy(A.sh.quaternion).multiply(A.el.quaternion)));
+    const arc = Math.sin(Math.PI * e);
+    const T = rest.lerp(goal, e).add(V(s * 0.14 * arc, 0, 0.16 * arc));
+    const d = T.sub(S); let L = d.length();
+    const k = Math.min(1.35, Math.max(1, L / (UPPER + FORE) * 1.02)), U = UPPER * k, F = FORE * k;
+    d.normalize(); L = Math.min(Math.max(L, Math.abs(U - F) + 0.02), (U + F) * 0.999);
+    const a = (U * U - F * F + L * L) / (2 * L), h = Math.sqrt(Math.max(0, U * U - a * a));
+    const perp = pole.clone().addScaledVector(d, -pole.dot(d)).normalize();
+    const elbow = d.clone().multiplyScalar(a).addScaledVector(perp, h);
+    const fore = d.clone().multiplyScalar(L).sub(elbow).normalize();
+    qS.setFromUnitVectors(DOWN, elbow.normalize());
+    qE.setFromUnitVectors(DOWN, fore.applyQuaternion(qTmp.copy(qS).invert()));
+    A.sh.quaternion.slerp(qS, w); A.el.quaternion.slerp(qE, w);
+    setStretch(A, lerp(1, k, w));
+  }
+  const phase = (K.seed * 0.618) % 1;
+  function blinkAt(t) { // one quick blink in every 2.9 s slot, at a pseudo-random moment
+    const x = t + phase * 2.9, slot = Math.floor(x / 2.9);
+    const h = Math.abs(Math.sin(slot * 127.1 + K.seed * 3.7) * 43758.5453) % 1;
+    const d = x - slot * 2.9 - (0.3 + h * 2.2);
+    return d >= 0 && d < 0.13;
+  }
+
   // ---- pose
-  const qTmp = new THREE.Quaternion();
   function pose(p = {}) {
     const w = p.walk || 0, walking = w !== 0;
     const sw = walking ? Math.sin(w) : 0, cw = walking ? Math.cos(w) : 0;
     const lant = clamp01(p.lantern || 0), up = clamp01(p.armsUp || 0), lean = p.lean || 0, look = clamp01(p.lookDown || 0);
     const wagOn = typeof p.wag === 'number' && kind === 'elder' || (typeof p.wag === 'number' && p.wagAll);
+    const t = p.t, timed = t !== undefined, T = timed ? t : 0, sleep = clamp01(+p.sleep || 0);
+    const gest = p.gesture || null, g = gest ? clamp01(p.g ?? 1) : 0, ge = sstep(0, 1, g);
+    const breath = timed ? Math.sin(t * (sleep > 0 ? 1.5 : 2.2) + phase * 6.28) * (1 + sleep) : 0;
+    const idle = timed ? (1 - sleep) : 0;
     const A = 0.5;
     // legs: + rot.x swings the foot backward
     const legPose = (L, ph) => {
@@ -808,14 +955,22 @@ export function makeChar(kind) {
       L.ankle.rotation.x = -(L.hip.rotation.x + bend); // keep the sole flat
     };
     legPose(legL, 0); legPose(legR, Math.PI);
-    root.position.y = walking ? -0.035 * Math.abs(cw) + 0.01 : 0;
+
+    // squash and stretch: bounce is the strength of a reaction. Drive it with a 0 -> 1 -> 0 pulse and the body
+    // dips (squash), shoots up (stretch with a hop), dips again and rests. Small values just squash a little.
+    const b = clamp01(p.bounce || 0), v = 2.1 * b * b - 1.1 * b;
+    root.scale.set(1 - 0.08 * v, 1 + 0.14 * v, 1 - 0.08 * v);
+    root.position.y = (walking ? -0.035 * Math.abs(cw) + 0.01 : 0) + 0.1 * Math.max(0, v);
     root.rotation.z = walking ? 0.025 * sw : 0;
-    torso.rotation.set(lean, walking ? 0.06 * sw : 0, 0);
+    torso.rotation.set(lean + (gest === 'knock' ? 0.07 * ge : 0), walking ? 0.06 * sw : 0, idle * 0.012 * Math.sin(T * 0.9 + phase * 6.28));
+    if (chest) chest.scale.set(1 + 0.014 * breath, 1 + 0.006 * breath, 1 + 0.022 * breath);
 
     // arms: rest pose hangs slightly out; walk swing opposite to the legs
     const swing = walking ? 0.45 * sw : 0;
     const armPose = (Aa, s, sw2) => {
-      Aa.sh.rotation.set(sw2 * (1 - up), 0, s * lerp(0.2, 2.5, up));
+      setStretch(Aa, 1);
+      Aa.sh.position.y = SHOULDER.y + 0.008 * breath + (gest === 'shrug' ? 0.08 * ge : 0);
+      Aa.sh.rotation.set(sw2 * (1 - up), 0, s * (lerp(0.2, 2.5, up) + 0.025 * breath * (1 - sleep) - 0.08 * sleep));
       Aa.el.rotation.set(lerp(-0.12, -0.2, up) - (walking ? 0.25 : 0), 0, s * lerp(0, 0.9, up));
     };
     armPose(armL, 1, swing);
@@ -828,24 +983,55 @@ export function makeChar(kind) {
       armR.el.rotation.x = lerp(-0.05, -0.55, k);
       armR.el.rotation.z = 0;
     }
-    if (finger) finger.visible = wagOn;
+    if (finger) finger.visible = wagOn && !gest;
     if (wagOn) { // finger wag: forearm up, hand rocks side to side
       const amt = p.wagAmt ?? 1;
       armR.sh.rotation.set(lerp(armR.sh.rotation.x, -0.9, amt), 0, lerp(armR.sh.rotation.z, -0.25, amt));
       armR.el.rotation.set(lerp(armR.el.rotation.x, -1.6, amt), 0, Math.sin(p.wag) * 0.35 * amt);
     }
-    head.rotation.x = look * 0.55 - (up > 0 ? 0.1 * up : 0);
-    head.rotation.z = p.tilt || 0;
+
+    // gestures
+    digit.visible = (gest === 'point' || gest === 'beckon') && g > 0.3;
+    digit.rotation.set(0, 0, 0);
+    let nod = 0, tiltG = 0;
+    if (gest === 'point') {
+      reach(armR, -1, V(-0.72, 0.95, 0.62), V(-1, -1, 0), g);
+    } else if (gest === 'beckon') { // hand curls in toward herself, over and over
+      const c = 0.5 + 0.5 * Math.sin(T * 7);
+      reach(armR, -1, V(-0.6 + 0.12 * c, 0.78 + 0.26 * c, 0.6 - 0.26 * c), V(-0.6, -1, 0), g);
+      digit.rotation.x = -1.9 * c; tiltG = 0.1 * ge;
+    } else if (gest === 'hands_mouth') {
+      const sob = timed ? Math.sin(t * 9) * 0.012 : 0;
+      for (const [Aa, s] of [[armL, 1], [armR, -1]]) reach(Aa, s, V(s * 0.13, 1.13 + sob, 0.66), V(s, -0.7, 0), g);
+      nod = 0.13 * ge;
+    } else if (gest === 'shrug') {
+      for (const [Aa, s] of [[armL, 1], [armR, -1]]) reach(Aa, s, V(s * 0.82, 0.8, 0.24), V(s * 0.2, -1, -0.3), g);
+      tiltG = 0.17 * ge;
+    } else if (gest === 'knock') { // contact every half second of t (t = 44.5, 45.0, ...); without t the fist follows g
+      const back = timed ? Math.abs(Math.sin(t * Math.PI * 2)) : 1 - g;
+      reach(armR, -1, V(-0.34, 0.9, 0.66 - 0.24 * back), V(-1, -0.8, 0), g);
+    }
+
+    head.position.y = NECK + 0.01 * breath;
+    head.rotation.x = look * 0.55 - (up > 0 ? 0.1 * up : 0) + (p.headNod || 0) + nod + 0.01 * breath;
+    head.rotation.z = (p.tilt || 0) + (p.headTilt || 0) + tiltG + idle * 0.018 * Math.sin(T * 0.7 + phase * 9);
     // keep handR upright relative to the character group
     group.updateMatrixWorld(true);
     qTmp.identity();
     for (let o = armR.hand; o && o !== group; o = o.parent) qTmp.premultiply(o.quaternion);
     handR.quaternion.copy(qTmp).invert();
     handR.updateMatrixWorld(true);
+
+    // face: automatic blink, and a mouth that flaps while talking
+    blinking = timed && blinkAt(t);
+    let open = clamp01(p.talk || 0);
+    if (timed) open *= 0.25 + 0.75 * Math.abs(Math.sin(t * 11 + 1.3 * Math.sin(t * 5.3)));
+    mouthLv = open < 0.12 ? 0 : open < 0.4 ? 1 : open < 0.7 ? 2 : 3;
+    applyFace();
   }
   pose({});
 
-  return { group, head, setExpr, pose, handR, kind, get expr() { return cur; }, parts: { torso, skull, armL, armR, legL, legR, root } };
+  return { group, head, setExpr, pose, handR, kind, setBackwardFeet, get expr() { return cur; }, parts: { torso, skull, armL, armR, legL, legR, root } };
 }
 
 // ---------------------------------------------------------------------------------------------------------------

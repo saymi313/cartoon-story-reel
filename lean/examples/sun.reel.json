@@ -1,0 +1,531 @@
+{
+ "title": "Agar Suraj gayab ho jaye",
+ "lang": "hinglish",
+ "voice": "hm_omega",
+ "speed": 1.02,
+ "lines": [
+  {
+   "text": "Suraj abhi gayab ho jaye, toh tumhein pata bhi nahi chalega.",
+   "tts": "सूरज अभी ग़ायब हो जाए, तो तुम्हें पता भी नहीं चलेगा।",
+   "shots": [
+    {
+     "set": "space",
+     "cam": "prop",
+     "on": "globe",
+     "mode": "night",
+     "mood": "tension",
+     "atmos": "dust",
+     "props": [
+      {
+       "p": "globe",
+       "s": 1.4
+      }
+     ],
+     "fx": [
+      "impact",
+      "flash"
+     ]
+    },
+    {
+     "w": "tumhein",
+     "cam": "close",
+     "on": "ali",
+     "actors": [
+      {
+       "who": "ali",
+       "expr": "worried"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Poore aath minute tak.",
+   "tts": "पूरे आठ मिनट तक।",
+   "gap": 0.25,
+   "shots": [
+    {
+     "set": "city",
+     "mode": "day",
+     "cam": "push",
+     "on": "sign",
+     "props": [
+      {
+       "p": "sign",
+       "text": "8 MIN"
+      }
+     ],
+     "fx": [
+      "shake"
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Socho, tum chhat par chai pee rahe ho. Dhoop bilkul normal hai.",
+   "tts": "सोचो, तुम छत पर चाय पी रहे हो। धूप बिल्कुल नॉर्मल है।",
+   "shots": [
+    {
+     "set": "street",
+     "mode": "day",
+     "cam": "wide",
+     "mood": "calm",
+     "actors": [
+      {
+       "who": "ali",
+       "expr": "happy",
+       "do": [
+        "walk"
+       ],
+       "face": "halfright"
+      }
+     ]
+    },
+    {
+     "w": "Dhoop",
+     "cam": "close",
+     "on": "ali",
+     "shaft": true,
+     "actors": [
+      {
+       "who": "ali",
+       "expr": "relieved"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Kyunki roshni ko aane mein itna waqt lagta hai.",
+   "tts": "क्योंकि रोशनी को आने में इतना वक़्त लगता है।",
+   "shots": [
+    {
+     "set": "space",
+     "mode": "night",
+     "cam": "orbit",
+     "on": "globe",
+     "mood": "wonder",
+     "atmos": "dust",
+     "props": [
+      {
+       "p": "globe"
+      }
+     ],
+     "shaft": true
+    },
+    {
+     "w": "waqt",
+     "cam": "medium",
+     "on": "elder",
+     "actors": [
+      {
+       "who": "elder",
+       "expr": "stern",
+       "do": [
+        "point",
+        "talk"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Phir achanak, din mein raat.",
+   "tts": "फिर अचानक, दिन में रात।",
+   "gap": 0.3,
+   "shots": [
+    {
+     "set": "street",
+     "mode": "night",
+     "cam": "high",
+     "mood": "dread",
+     "actors": [
+      {
+       "who": "ali",
+       "expr": "scared",
+       "do": [
+        "react",
+        "lookDown"
+       ]
+      }
+     ],
+     "fx": [
+      "impact"
+     ],
+     "sfx": [
+      "silence"
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Chaand bhi bujh jata hai, kyunki woh sirf dhoop wapas bhejta tha.",
+   "tts": "चाँद भी बुझ जाता है, क्योंकि वो सिर्फ़ धूप वापस भेजता था।",
+   "shots": [
+    {
+     "set": "sea",
+     "cam": "low",
+     "atmos": "fireflies",
+     "actors": [
+      {
+       "who": "ali",
+       "expr": "worried"
+      }
+     ]
+    },
+    {
+     "w": "kyunki",
+     "cam": "medium",
+     "on": "villagerA",
+     "actors": [
+      {
+       "who": "villagerA",
+       "expr": "terrified",
+       "do": [
+        "armsUp",
+        "react"
+       ]
+      }
+     ],
+     "fx": [
+      "shake"
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Aur zameen? Woh seedha andhere mein nikal jati hai.",
+   "tts": "और ज़मीन? वो सीधा अंधेरे में निकल जाती है।",
+   "shots": [
+    {
+     "set": "space",
+     "cam": "wide",
+     "on": "globe",
+     "mood": "chase",
+     "atmos": "dust",
+     "props": [
+      {
+       "p": "globe",
+       "s": 1.6
+      }
+     ],
+     "sfx": [
+      "riser"
+     ]
+    },
+    {
+     "w": "andhere",
+     "cam": "close",
+     "on": "ali",
+     "actors": [
+      {
+       "who": "ali",
+       "expr": "terrified",
+       "do": [
+        "react"
+       ]
+      }
+     ],
+     "fx": [
+      "redflash"
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Sab se pehle bijli nahi jaayegi. Sheher abhi bhi chamak rahe honge.",
+   "tts": "सबसे पहले बिजली नहीं जाएगी। शहर अभी भी चमक रहे होंगे।",
+   "shots": [
+    {
+     "set": "city",
+     "mode": "night",
+     "cam": "wide",
+     "mood": "wonder",
+     "actors": [
+      {
+       "who": "villagerB",
+       "expr": "happy",
+       "face": "halfleft",
+       "do": [
+        "walk"
+       ]
+      }
+     ]
+    },
+    {
+     "w": "Sheher",
+     "cam": "low",
+     "actors": [
+      {
+       "who": "villagerB",
+       "expr": "relieved",
+       "do": [
+        "point"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Log sochenge, bas grahan hai. Kal subah sab theek hoga.",
+   "tts": "लोग सोचेंगे, बस ग्रहण है। कल सुबह सब ठीक होगा।",
+   "shots": [
+    {
+     "set": "fort",
+     "mode": "red",
+     "cam": "medium",
+     "on": "villagerA",
+     "mood": "tension",
+     "actors": [
+      {
+       "who": "villagerA",
+       "expr": "happy",
+       "x": -0.7,
+       "face": "halfright",
+       "do": [
+        "shrug",
+        "talk"
+       ]
+      },
+      {
+       "who": "elder",
+       "expr": "worried",
+       "x": 0.9,
+       "face": "halfleft"
+      }
+     ]
+    },
+    {
+     "w": "Kal",
+     "cam": "close",
+     "on": "elder",
+     "actors": [
+      {
+       "who": "elder",
+       "expr": "stern",
+       "do": [
+        "talk"
+       ]
+      }
+     ],
+     "fx": [
+      "shake"
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Lekin subah kabhi nahi aayegi.",
+   "tts": "लेकिन सुबह कभी नहीं आएगी।",
+   "shots": [
+    {
+     "set": "desert",
+     "mode": "night",
+     "cam": "push",
+     "on": "clock",
+     "mood": "dread",
+     "props": [
+      {
+       "p": "clock"
+      }
+     ],
+     "sfx": [
+      "silence"
+     ],
+     "fx": [
+      "impact"
+     ]
+    }
+   ],
+   "gap": 0.35
+  },
+  {
+   "text": "Lekin asli masla yeh nahi.",
+   "tts": "लेकिन असली मसला ये नहीं।",
+   "gap": 0.35,
+   "shots": [
+    {
+     "set": "office",
+     "mode": "red",
+     "cam": "close",
+     "on": "elder",
+     "mood": "tension",
+     "actors": [
+      {
+       "who": "elder",
+       "expr": "stern",
+       "do": [
+        "talk"
+       ]
+      }
+     ],
+     "sfx": [
+      "heartbeat"
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Ek hafte mein poori duniya barf se neeche chali jati hai.",
+   "tts": "एक हफ़्ते में पूरी दुनिया बर्फ़ से नीचे चली जाती है।",
+   "shots": [
+    {
+     "set": "mountains",
+     "mode": "night",
+     "cam": "push",
+     "on": "sign",
+     "mood": "dread",
+     "atmos": "snow",
+     "props": [
+      {
+       "p": "sign",
+       "text": "0°C"
+      }
+     ]
+    },
+    {
+     "w": "barf",
+     "cam": "medium",
+     "actors": [
+      {
+       "who": "ali",
+       "expr": "scared"
+      }
+     ],
+     "fx": [
+      "shake"
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Ped khana banana band. Saans dheere dheere mehngi.",
+   "tts": "पेड़ खाना बनाना बंद। साँस धीरे धीरे महँगी।",
+   "shots": [
+    {
+     "set": "graveyard",
+     "cam": "low",
+     "on": "tree",
+     "atmos": "snow",
+     "props": [
+      {
+       "p": "tree"
+      }
+     ]
+    },
+    {
+     "w": "Saans",
+     "cam": "close",
+     "on": "villagerB",
+     "actors": [
+      {
+       "who": "villagerB",
+       "expr": "worried"
+      }
+     ],
+     "sfx": [
+      "heartbeat"
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Zinda sirf woh bachte hain jo samundar ki tah mein rehte hain.",
+   "tts": "ज़िंदा सिर्फ़ वो बचते हैं जो समुंदर की तह में रहते हैं।",
+   "shots": [
+    {
+     "set": "sea",
+     "cam": "high",
+     "mood": "wonder",
+     "actors": [
+      {
+       "who": "ali",
+       "expr": "blank",
+       "do": [
+        "lookDown"
+       ]
+      }
+     ]
+    },
+    {
+     "w": "samundar",
+     "cam": "orbit",
+     "atmos": "fireflies",
+     "shaft": true,
+     "actors": [
+      {
+       "who": "ali",
+       "expr": "neutral",
+       "do": [
+        "point"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Ab khidki se bahar dekho.",
+   "tts": "अब खिड़की से बाहर देखो।",
+   "gap": 0.3,
+   "shots": [
+    {
+     "set": "room",
+     "mode": "warm",
+     "cam": "medium",
+     "mood": "tension",
+     "actors": [
+      {
+       "who": "ali",
+       "expr": "worried",
+       "face": "away",
+       "do": [
+        "turn"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Jo dhoop dikh rahi hai, woh aath minute purani hai.",
+   "tts": "जो धूप दिख रही है, वो आठ मिनट पुरानी है।",
+   "shots": [
+    {
+     "cam": "close",
+     "on": "ali",
+     "actors": [
+      {
+       "who": "ali",
+       "expr": "scared"
+      }
+     ],
+     "sfx": [
+      "heartbeat",
+      "riser"
+     ]
+    },
+    {
+     "w": "aath",
+     "set": "space",
+     "mode": "night",
+     "cam": "prop",
+     "on": "globe",
+     "atmos": "dust",
+     "props": [
+      {
+       "p": "globe",
+       "s": 1.4
+      }
+     ],
+     "fx": [
+      "impact",
+      "flash"
+     ]
+    }
+   ]
+  }
+ ]
+}
