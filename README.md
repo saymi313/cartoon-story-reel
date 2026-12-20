@@ -1,7 +1,11 @@
-# cartoon-story-reel
+# cartoon-story-reel: AI storytelling reel generator for Claude Code
 
-A [Claude Code](https://claude.com/claude-code) skill that turns a topic into a vertical storytelling reel (1080x1920, 30 fps).
-Everything on screen is drawn with three.js code: no stock footage, no image or video models.
+**Turn any topic into an animated vertical video for YouTube Shorts, Instagram Reels or TikTok.** A free, open-source
+[Claude Code](https://claude.com/claude-code) skill that writes the script, makes the voiceover with Kokoro text-to-speech,
+animates cartoon-3D scenes in three.js, adds word-synced captions and exports a 1080x1920 MP4. English and Hinglish.
+
+Made for faceless channels and storytelling content: horror stories, folk tales, history, facts and "what if" explainers.
+No video-generation model, no stock footage and no paid API for the video or voice.
 
 <p align="center"><img src="docs/demo.gif" width="270" alt="15-second demo reel"></p>
 
@@ -120,6 +124,18 @@ timing have been tested in English and Hinglish; a full 60 s reel has not yet be
 
 Built on [three.js](https://threejs.org), [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx),
 [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [Playwright](https://playwright.dev) and ffmpeg.
+
+## FAQ
+
+**How do I make a faceless Shorts or Reels video with Claude Code?** Install the skill, then type `/cartoon-story-reel` followed by your topic.
+
+**Do I need to record a voiceover?** No. Kokoro text-to-speech runs on your computer. You can also supply your own recording.
+
+**Do I need a video AI or a GPU?** No video model is used. Every frame is drawn with three.js code, and Kokoro runs on the CPU. A GPU makes rendering faster.
+
+**Is it free?** The skill is MIT licensed. Claude Code itself needs a Claude plan or API access.
+
+**Which languages does it support?** English and Hinglish (Hindi/Urdu written in Roman letters).
 
 ## License
 
