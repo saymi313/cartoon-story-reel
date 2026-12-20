@@ -147,7 +147,7 @@ English: `"lang": "en"`, a voice such as `am_onyx`, no `tts`.
 | set | village, tree (peepal), room (night house), city, street, office, classroom, palace, fort, desert, mountains, sea, space, graveyard, stadium, lockerroom pressroom tunnel boardroom training podium pitch fans (football.md) |
 | mode | night, day, red, warm (room) |
 | cam | close, medium, wide, low, high, feet, side, orbit, push, over, prop. `on` = the actor or prop it frames |
-| who | ali (young man), elder, churail, ammi (mother), villagerA, villagerB |
+| who | ali (young man), elder, churail, ammi (mother), dadi (grandmother), bhai (little brother), villagerA, villagerB |
 | expr | neutral happy stern scared terrified grin worried blank sleep smile_evil relieved |
 | do | walk run talk point beckon hands_mouth shrug knock react armsUp lookDown lantern turn sit leanin backfeet (use with cam feet/side and face right); `hold`: any small prop |
 | face | cam right left away halfright halfleft |

@@ -22,19 +22,21 @@ const port = server.address().port;
 
 // GL=swiftshader forces software WebGL (slow, but works on machines without a usable GPU)
 const GL = process.env.GL === 'swiftshader' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--enable-gpu'];
-// On Windows and macOS use the installed Chrome, falling back to Playwright's Chromium when it isn't there.
+// On Windows use the installed Chrome, falling back to Playwright's Chromium when it isn't there.
 // ANIM_BROWSER=msedge / chrome / bundled picks one (not BROWSER: many Linux shells already set that to e.g. firefox).
-const BR = process.env.ANIM_BROWSER || (['win32', 'darwin'].includes(process.platform) ? 'chrome' : 'bundled');
+const BR = process.env.ANIM_BROWSER || (process.platform === 'win32' ? 'chrome' : 'bundled');
 const launch = br => chromium.launch({ ...(br === 'bundled' ? {} : { channel: br }), args: [...GL, '--ignore-gpu-blocklist'] });
 const browser = await launch(BR).catch(e => {
   if (process.env.ANIM_BROWSER || BR === 'bundled') throw e;
   console.log(`[render] could not start ${BR}; using Playwright's Chromium`);
   return launch('bundled');
 });
-const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+// SCALE: output size over 1080x1920. Default 1.3333 = 2K (1440x2560) for videos; stills default to 1 (fast checks).
+const SCALE = Number(process.env.SCALE || (process.argv[2] === 'video' ? 4 / 3 : 1));
+const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: SCALE });
 page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.log('[page]', m.text()); });
 page.on('pageerror', e => console.log('[pageerror]', e.message));
-await page.goto(`http://127.0.0.1:${port}/${process.env.PAGE || "index.html"}?render=1`);
+await page.goto(`http://127.0.0.1:${port}/${process.env.PAGE || "index.html"}?render=1&scale=${SCALE}`);
 await page.waitForFunction(() => window.renderAt && window.ready);
 await page.evaluate(() => window.ready);
 const shot = () => page.screenshot({ clip: { x: 0, y: 0, width: 1080, height: 1920 }, type: mode === 'video' ? 'jpeg' : 'png', ...(mode === 'video' ? { quality: 95 } : {}) });

@@ -21,6 +21,10 @@ c.pose({ t, walk, gesture: 'point', g: 1 });      // call every frame; anything 
 | `churail` | long white dress, long blue-black hair, long nails, backward bare feet | blank |
 | `villagerA` | yellow kameez, embroidered topi | worried |
 | `villagerB` | purple kameez, moustache | worried |
+| `dadi` | grandmother: lavender kameez, white dupatta, round glasses | neutral |
+| `bhai` | little brother: orange kameez, kid-sized | neutral |
+
+People are flat cartoon cards (`cards.js`): bean heads, plum ink, crescent shading, deadpan faces, lit by the scene. `globalThis.CARD_STYLE = false` brings back the 3D sphere heads. The churail stays 3D.
 
 ## Expressions: `c.setExpr(name)` (all kinds)
 | name | use it for |

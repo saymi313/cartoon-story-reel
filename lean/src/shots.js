@@ -80,6 +80,7 @@ function actor(world, a, O, t, sh) {
   if (does.includes('lookDown')) pose.lookDown = ss(0, 0.6, u);
   if (does.includes('lantern')) pose.lantern = 0.85;
   if (does.includes('leanin')) pose.lean = 0.28 * ss(0.1, 0.6, u);
+  if (ex === 'sleep' && c.card) pose.lie = 1; // a flat card lies down (in bed when the shot has one)
   c.pose(pose);
   c.tint?.(sh.mode);
   if (does.includes('sit') && c.sit) c.sit();
@@ -206,6 +207,6 @@ export const SHOTS = TIMELINE.shots.map(sh => ({
     (sh.actors || []).forEach((a, n) => { if (who[n].look) { who[n].look(pos, FACE[a.face || 'cam']); actor(world, a, O, t, sh); who[n].look(pos, FACE[a.face || 'cam']); } });
     const i = TIMELINE.shots.indexOf(sh);
     return { pos, target, fov, roll: (i % 2 ? 3 : -3) * DEG * (0.6 + 0.4 * k), focus: Math.hypot(pos[0] - target[0], pos[1] - target[1], pos[2] - target[2]), aperture: 0.4,
-      grade: sh.mode === 'day' || sh.mode === 'warm' ? 'room' : sh.mode };
+      grade: sh.mode === 'warm' ? 'room' : sh.mode };
   },
 }));

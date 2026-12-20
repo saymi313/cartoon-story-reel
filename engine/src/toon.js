@@ -3,6 +3,7 @@
 // No outline hulls (the lead's post pass inks edges). Small inner lines that the depth/normal pass cannot see
 // (hair edges, beard edges, face features, waistcoat edges) are painted into the textures instead.
 import * as THREE from 'three';
+import { makeCard, CARD_KINDS } from './cards.js';
 
 export const GLOW_LAYER = 1;
 export const INK = '#1a1730';
@@ -625,6 +626,8 @@ const SHOULDER = { x: 0.33, y: 0.72 }; // torso local
 const UPPER = 0.36, FORE = 0.34, THIGH = 0.38, SHIN = 0.36, LIMB_R = 0.02;
 
 export function makeChar(kind) {
+  // people are flat cartoon cards (cards.js) unless a reel sets globalThis.CARD_STYLE = false; spirits stay 3D
+  if (globalThis.CARD_STYLE !== false && CARD_KINDS.includes(kind)) return makeCard(kind);
   const K = KINDS[kind] || KINDS.ali;
   const churail = kind === 'churail', ammi = kind === 'ammi';
   const barefoot = churail || ammi;

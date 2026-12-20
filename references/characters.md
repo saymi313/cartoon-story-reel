@@ -3,7 +3,7 @@
 ## The library
 The opening question (`references/lean.md`) offers these:
 - **Pre-built from the library** (folders in `<skill>/characters/`): astronaut, athlete, boss, bride, businesswoman, child, coworker, detective, doctor, elder, explorer, farmer, fisherman, fortuneteller, ghost, gravedigger, hero, holyman, kid, king, manager, masked, mother, narrator, police, professor, queen, redhead, robot, sailor, scientist, soldier, stranger, villagegirl, watchman, widow, woman.
-- **Simple built-in** (drawn by code): ali, elder, churail, villagerA, villagerB, ammi.
+- **Simple built-in** (drawn by code): ali, elder, ammi, dadi, bhai, villagerA, villagerB as flat cartoon cards (cards.js), churail in 3D.
 - **New ones from the user's sheet**: give the prompts below, wait for the images, import them.
 
 ## Using a saved character

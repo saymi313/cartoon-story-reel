@@ -1,6 +1,6 @@
 # The engine: files, APIs and rules
 
-A project (`~/reels/<slug>/`, made by `scripts/new_project.sh`) is one HTML page rendered frame by frame:
+A project (`D:/Messi Reel/<slug>/`, made by `scripts/new_project.sh`) is one HTML page rendered frame by frame:
 
 | File | What | Changes per topic? |
 |---|---|---|
@@ -21,18 +21,21 @@ Determinism: everything is a function of `t`. No `Math.random()` without `rng(se
 ```js
 GLOW_LAYER = 1, INK = '#1a1730', rng(seed), toonMat(color, {map, emissive, emissiveIntensity, side, transparent, opacity})
 TEX = { dirt, mud, brick, wood, weave, plaster, field }      // painted CanvasTextures with ink lines and grain
-makeChar(kind) -> { group, head, setExpr(name), pose(p), handR }
-  kinds so far: 'ali' (young man, blue kameez), 'elder' (white pagri, beard, waistcoat), 'churail' (long hair, white dress, backward feet),
-                'villagerA' (yellow kameez, topi), 'villagerB' (purple kameez, moustache)
-  expressions: neutral happy stern scared terrified grin worried blank
-  pose: { walk (phase), lantern (0..1 right arm up), wag (finger wag phase), lean, armsUp, lookDown }
+makeChar(kind) -> { group, head, setExpr(name), pose(p), handR, sit?(), parts }
+  people are flat cartoon cards (src/cards.js, drawn by src/cardtoon.js): 'ali' (blue kameez), 'elder' (white pagri, beard,
+  brown waistcoat), 'ammi' (green kameez, maroon dupatta), 'dadi' (lavender kameez, white dupatta, glasses), 'bhai' (kid, orange
+  kameez), 'villagerA' (yellow kameez, topi), 'villagerB' (purple kameez, moustache). Spirits ('churail') stay 3D.
+  Set globalThis.CARD_STYLE = false before buildWorld for the old 3D sphere-head people.
+  expressions: neutral happy stern scared terrified grin worried blank sleep smile_evil relieved yawn cry (cards also: laugh dazed)
 makeLantern() -> { group, light, setLit(k) }, makeCharpai(), makeFootprints(n, {backward, spacing, size, from, to, color, opacity}),
 makeGlow(color, size, opacity), makeBeam(color, rTop, rBottom, height, opacity)
 ```
-**New topics need new kinds.** Add them in `makeChar` the same way: a big head (radius about 0.5, centre about y 2.2), the face painted on a canvas
-mapped to a sphere segment in front of the head (bold 19 px ink features), a hair cap with drawn strands and a sheen band, a capsule body in
-clothing colour with one detail (a tie, a badge, a waistcoat), stick limbs at `LIMB_R = 0.02` in flat ink, ball hands, chunky shoes.
-Office workers, soldiers, kings, scientists, footballers, animals with the same head-and-stick logic: all fit.
+**New topics need new kinds.** Add an outfit to `OUTFITS` in `cards.js` (jacket, pants, boots, skin, hat: hair | cap | topi | pagri |
+dupatta | tophat | fedora | bonnet | shako, plus kameez length, vest, drape, beard, moustache, glasses, build adult | stout | kid).
+The card look: bean head (h/w about 0.94), adults 3.5 head-heights, stick limbs about 0.055 of the head width, plum ink, flat colour
+with a painted crescent shade, deadpan faces, no blush, no eye highlights. A new garment or hat is a drawing case in `cardtoon.js`.
+Cards turn to the camera on their own (yaw only, side view while walking across the frame), are lit by the scene, stand on a
+contact shadow, lie down in a bed for `pose({ lie: 1 })` (lean: expr "sleep"), and sit on the chair or bed at their spot.
 
 ## world.js and shots.js
 
@@ -55,4 +58,4 @@ SHOTS = [ { name, t0, t1, mode, apply(world, t, u) -> { pos, target, fov, roll, 
 With a Kokoro read, plan shot times straight from `audio/vo.lines.json` and `audio/vo.words.json`: a shot change on the first word of the
 phrase it illustrates, a dissolve ±0.1 s around it. `DURATION` = the reel's length (the read plus about 0.3 s).
 If a shot plan was written before the voice existed, `audio/warp.json` (`anchors: [[story, real], ...]`) maps plan time onto voice time;
-`main.js` and `sfx.py` both follow it.
+`main.js` and `sfx.py` both follow it (see `examples/ulte-pair/warp.json`).

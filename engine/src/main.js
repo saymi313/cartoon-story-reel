@@ -16,10 +16,13 @@ function storyTime(T) {
   return T;
 }
 
-const W = 1080, H = 1920, FPS = 30, DISSOLVE = 0.1; // half-length: 3 frames either side = 6 frames
+// The page is laid out at 1080x1920; ?scale=1.3333 renders the picture at 2K (1440x2560). Every pixel-sized
+// post parameter (ink width, blur radius, bloom reach) is multiplied by S, so the look is identical at any size.
+const S = Number(new URLSearchParams(location.search).get('scale')) || 1;
+const W = Math.round(1080 * S), H = Math.round(1920 * S), FPS = 30, DISSOLVE = 0.1; // half-length: 3 frames either side = 6 frames
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(1);
-renderer.setSize(W, H);
+renderer.setPixelRatio(S);
+renderer.setSize(1080, 1920);
 renderer.autoClear = true;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -50,7 +53,7 @@ const COMMON = `
 const inkMat = new THREE.ShaderMaterial({
   vertexShader: VS,
   uniforms: { tColor: { value: null }, tDepth: { value: null }, tNormal: { value: null }, res: { value: new THREE.Vector2(W, H) },
-    near: { value: 0.05 }, far: { value: 400 }, ink: { value: new THREE.Color('#1a1730').convertSRGBToLinear() }, width: { value: 5.0 } },
+    near: { value: 0.05 }, far: { value: 400 }, ink: { value: new THREE.Color('#0d0b10').convertSRGBToLinear() }, width: { value: 3.6 * S } },
   fragmentShader: COMMON + `
     uniform sampler2D tColor, tDepth, tNormal; uniform vec3 ink; uniform float width; varying vec2 vUv;
     void main(){
@@ -87,7 +90,8 @@ const dofMat = new THREE.ShaderMaterial({
     sat: { value: 1.1 }, bloom: { value: 0.35 } },
   fragmentShader: COMMON + `
     uniform sampler2D tInk, tDepth; uniform float focus, aperture, sat, bloom; uniform vec3 lift, gain; varying vec2 vUv;
-    float coc(vec2 uv){ float z = linDepth(tDepth, uv); return clamp(aperture * 24. * abs(z - focus) / max(z, 0.05), 0., 18.); }
+    const float PX = ${S.toFixed(4)};
+    float coc(vec2 uv){ float z = linDepth(tDepth, uv); return clamp(aperture * 24. * PX * abs(z - focus) / max(z, 0.05), 0., 18. * PX); }
     void main(){
       float c0 = coc(vUv);
       float z0 = linDepth(tDepth, vUv);
@@ -97,7 +101,7 @@ const dofMat = new THREE.ShaderMaterial({
       // farther taps are capped by ours (no background halo over a sharp subject).
       for (int i = 1; i < 48; i++) {
         float fi = float(i); float r = sqrt(fi / 48.); float a = fi * 2.39996;
-        float rr = r * 18.;
+        float rr = r * 18. * PX;
         vec2 uv = vUv + vec2(cos(a), sin(a)) * rr / res;
         float cs = coc(uv);
         float zs = linDepth(tDepth, uv);
@@ -110,13 +114,12 @@ const dofMat = new THREE.ShaderMaterial({
       vec3 b = vec3(0.);
       for (int i = 0; i < 16; i++) {
         float fi = float(i); float r = sqrt((fi + .5) / 16.); float a = fi * 2.39996;
-        vec3 s = texture2D(tInk, vUv + vec2(cos(a), sin(a)) * r * 70. / res).rgb;
-        b += max(s - 0.75, 0.);
+        vec3 s = texture2D(tInk, vUv + vec2(cos(a), sin(a)) * r * 70. * PX / res).rgb;
+        b += max(s - 0.92, 0.);
       }
       col += b / 16. * bloom * 2.2;
       // grade
-      col = max(col - 0.012, 0.) * 1.02;                 // black point: ink and deep shadow reach true black
-      col = pow(col, vec3(0.9));                        // lift the mid-tones: night scenes stay readable on a phone
+            col = pow(col, vec3(0.9));                        // lift the mid-tones: night scenes stay readable on a phone
       col = col * gain + lift * (1. - col) * smoothstep(0., 0.08, col);
       float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
       col = mix(vec3(l), col, sat);
@@ -137,23 +140,25 @@ const finalMat = new THREE.ShaderMaterial({
     void main(){
       vec3 c = mix(texture2D(tA, vUv).rgb, texture2D(tB, vUv).rgb, mixAB);
       vec2 p = vUv - 0.5; p.x *= res.x / res.y;
-      c *= mix(1., smoothstep(0.95, 0.25, length(p * vec2(1.15, 0.92))), 0.35);      // vignette
+      c *= mix(1., smoothstep(0.95, 0.25, length(p * vec2(1.15, 0.92))), 0.15);      // light vignette
       vec3 s = toSRGB(c);
-      float paper = vn(vUv * res / 3.) * 0.6 + vn(vUv * res / 90.) * 0.4;            // painted-paper mottling, fixed on screen
-      s *= 0.965 + 0.05 * paper;
-      s += (h(vUv * res + frame * 17.31) - 0.5) * 0.035;                               // film grain
+      // clean picture: no paper mottling and no film grain (the clean-3D reference measures none; grain bloats 2K files)
       gl_FragColor = vec4(s, 1.);
     }`,
 });
 
 function pass(mat, target) { quad.material = mat; renderer.setRenderTarget(target); renderer.render(quadScene, quadCam); }
 
+// Grades: clean and readable (no crushed blacks, saturation near natural). Night stays a bright, readable blue, as in
+// the clean-3D reference: the mood comes from the colour and the light, not from darkness.
 const GRADES = {
-  room:     { lift: [0.012, 0.010, 0.040], gain: [1.16, 1.08, 1.06], sat: 1.35, bloom: 0.2 },
-  room_red: { lift: [0.030, 0.000, 0.014], gain: [1.10, 0.80, 0.90], sat: 1.25, bloom: 0.22 },
-  night:   { lift: [0.000, 0.010, 0.050], gain: [1.10, 1.14, 1.24], sat: 1.55, bloom: 0.22 },
-  red:     { lift: [0.030, 0.000, 0.010], gain: [1.08, 0.78, 0.84], sat: 1.2, bloom: 0.2 },
-  morning: { lift: [0.020, 0.030, 0.045], gain: [1.28, 1.26, 1.20], sat: 1.35, bloom: 0.18 },
+  day:      { lift: [0.020, 0.020, 0.040], gain: [1.05, 1.05, 1.05], sat: 1.08, bloom: 0.10 },
+  golden:   { lift: [0.030, 0.020, 0.050], gain: [1.12, 1.04, 0.96], sat: 1.10, bloom: 0.16 },
+  room:     { lift: [0.020, 0.018, 0.050], gain: [1.14, 1.08, 1.06], sat: 1.15, bloom: 0.14 },
+  room_red: { lift: [0.035, 0.010, 0.025], gain: [1.12, 0.84, 0.92], sat: 1.12, bloom: 0.16 },
+  night:    { lift: [0.020, 0.035, 0.085], gain: [1.16, 1.20, 1.30], sat: 1.18, bloom: 0.16 },
+  red:      { lift: [0.035, 0.010, 0.020], gain: [1.10, 0.82, 0.86], sat: 1.10, bloom: 0.15 },
+  morning:  { lift: [0.020, 0.024, 0.036], gain: [1.12, 1.11, 1.08], sat: 1.10, bloom: 0.12 },
 };
 
 const v3 = a => new THREE.Vector3(a[0], a[1], a[2]);

@@ -316,9 +316,9 @@ export function makeVeil(color = '#77707e') {
 const C = c => new THREE.Color(c);
 const MODES = {
   night: {
-    hemiSky: C('#3f5cff'), hemiGround: C('#2a2290'), hemiI: 1.7,
-    moonC: C('#9fc0ff'), moonI: 1.9, rimC: C('#5fd0ff'), rimI: 0.8,
-    fogC: C('#2a36b0'), fogD: 0.012,
+    hemiSky: C('#6a82e0'), hemiGround: C('#3a3270'), hemiI: 1.6,
+    moonC: C('#d6e0ff'), moonI: 2.2, rimC: C('#5fd0ff'), rimI: 0.8,
+    fogC: C('#3a4aa8'), fogD: 0.010,
     skyTop: C('#070a2e'), skyMid: C('#16207a'), skyHor: C('#5a3a9a'), skyGlow: C('#e0709a'), glowK: 1.0,
     win: 1, stars: 1, moon: 1, sun: 0, mbeam: 1, sil: C('#0e0c30'),
   },
@@ -330,11 +330,11 @@ const MODES = {
     win: 0.35, stars: 1, moon: 1, sun: 0, mbeam: 0.6, sil: C('#16051a'),
   },
   room: {
-    hemiSky: C('#8a7ab0'), hemiGround: C('#5a3028'), hemiI: 1.25,
+    hemiSky: C('#a49ab4'), hemiGround: C('#5a3a30'), hemiI: 1.3,
     moonC: C('#8aa8ff'), moonI: 0.55, rimC: C('#6a90ff'), rimI: 0.5,
     fogC: C('#201838'), fogD: 0.0,
     skyTop: C('#070a2e'), skyMid: C('#16207a'), skyHor: C('#5a3a9a'), skyGlow: C('#e0709a'), glowK: 1.0,
-    win: 0, stars: 0, moon: 0, sun: 0, mbeam: 0, sil: C('#0e0c30'), warmI: 9, blueI: 7, fillI: 4, warmC: C('#ffae5a'),
+    win: 0, stars: 0, moon: 0, sun: 0, mbeam: 0, sil: C('#0e0c30'), warmI: 9, blueI: 4, fillI: 5, warmC: C('#ffae5a'),
   },
   room_red: {
     hemiSky: C('#6a3a6a'), hemiGround: C('#2a1018'), hemiI: 0.9,

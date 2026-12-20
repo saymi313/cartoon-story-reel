@@ -27,7 +27,7 @@ export function layout(sh, solids = []) {
     }
     items.push(it);
   });
-  const sitter = items.find(it => (it.e.do || []).includes('sit'));
+  const sitter = items.find(it => (it.e.do || []).includes('sit') || it.e.expr === 'sleep'); // a sleeper lies on the bed
   const under = [];
   for (const q of sh.props || []) {
     const z = propSize(q.p, q.text), s = q.s || 1;

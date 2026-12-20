@@ -20,6 +20,19 @@ Before writing anything, ask one selectable question set: language, narrator, ch
 
 Day or night is always decided from the script, never asked (see `references/lean.md`).
 
+## The look: clean 3D, flat cartoon people, 2K
+- **Output is 2K vertical: 1440x2560.** `render.mjs video` renders at `SCALE=1.3333` by default (stills stay 1080x1920 for speed;
+  `SCALE=1.3333 node render.mjs stills ...` checks 2K). Pages are laid out at 1080x1920, and every pixel-sized post value (ink width,
+  blur, bloom reach) is multiplied by the scale, so the look is the same at any size. Captions and the headline are HTML and scale with it.
+- **People are flat cartoon cards** (`src/cards.js`, drawn by `src/cardtoon.js`): camera-facing, lit by the scene, standing on a contact
+  shadow, with bean heads, plum ink and deadpan faces. `makeChar(kind)` returns a card for people; spirits (churail and custom creatures)
+  stay 3D. `globalThis.CARD_STYLE = false` brings back the old 3D sphere heads.
+- **Clean picture:** thin near-black world ink (3.6 px at 1080), no paper texture, no film grain, light vignette, bloom only on real
+  highlights, no crushed blacks, saturation near natural. Night is a bright, readable blue with warm practical lights: the mood comes
+  from colour and light, never from darkness.
+- **Captions stay** (the clean-3D style this look comes from has none): one or two words, white Montserrat 900, hard switches on the word.
+- `check.py` also fails a reel that is not 1440x2560, and finds black or white frames, frozen holds of 12+ frames and one-frame pops.
+
 ## 0. Read first
 `references/style.md` (the look), `references/script-formula.md` (the hook and the beats), `references/engine-api.md` (the code),
 `references/kokoro.md` (the voice), `references/sound.md` (better effects: use Earshot if it is installed, otherwise the built-in synth; do not install it without asking), `references/critique.md` (the review). Look at the pictures in `docs/` (the target look) with your own eyes before designing anything.

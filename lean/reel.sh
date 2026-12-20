@@ -21,6 +21,6 @@ node render.mjs video out/silent.mp4 30 | grep -E "error|frame 0/" || true
 DUR=$(node -e "import('./src/timing.js').then(m=>console.log(m.DURATION))")
 ffmpeg -y -v error -i out/silent.mp4 -i audio/vo.wav -i audio/sfx.wav -filter_complex \
   "[1:a]aresample=48000,apad,asplit=2[v1][v2];[2:a]volume=0.55[s];[s][v1]sidechaincompress=threshold=0.05:ratio=4:attack=20:release=250[sd];[v2][sd]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5[a]" \
-  -map 0:v -map "[a]" -c:v libx264 -preset medium -b:v 6M -maxrate 8M -bufsize 16M -pix_fmt yuv420p -c:a aac -b:a 192k -ar 48000 -movflags +faststart -t "$DUR" "out/$NAME.mp4"
+  -map 0:v -map "[a]" -c:v libx264 -preset medium -b:v 12M -maxrate 16M -bufsize 24M -pix_fmt yuv420p -c:a aac -b:a 192k -ar 48000 -movflags +faststart -t "$DUR" "out/$NAME.mp4"
 rm -f out/silent.mp4
 "$PY" check.py "out/$NAME.mp4"
