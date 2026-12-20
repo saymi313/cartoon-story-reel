@@ -33,11 +33,16 @@ const BACK = {
 const FLOOR = { city: '#3a3a52', street: '#8a8078', office: '#70808a', classroom: '#a07850', palace: '#8a2838', fort: '#c08858', desert: '#d8a058', mountains: '#708858', sea: '#8a6038', space: '#585068', graveyard: '#3a4838' };
 export const SETS = Object.keys(BACK);
 
-const place = (g, p, x, y, z) => { const o = makeProp(p); o.position.set(x, y, z); g.add(o); };
+const place = (g, p, x, y, z) => {
+  const o = makeProp(p), b = new THREE.Box3().setFromObject(o);
+  (g.userData.solids ||= []).push({ x, z, hx: (b.max.x - b.min.x) / 2, hz: (b.max.z - b.min.z) / 2 }); // nobody may stand inside it
+  o.position.set(x, y, z); g.add(o);
+};
 export function buildSet(name) {
   const g = new THREE.Group(), r = rng(7 + name.length);
   const tex = canvasTex(2400, 1024, (c, w, h) => BACK[name](c, w, h, r));
-  const back = add(g, new THREE.CylinderGeometry(13, 13, 13, 64, 1, true, Math.PI / 2, Math.PI), new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false }), 0, 4.6, 3);
+  // turned inside out so it faces inwards: the outline pass then sees it and draws nothing from behind it through it
+  const back = add(g, new THREE.CylinderGeometry(13, 13, 13, 64, 1, true, Math.PI / 2, Math.PI).scale(-1, 1, 1), new THREE.MeshBasicMaterial({ map: tex, fog: false }), 0, 4.6, 3);
   back.castShadow = back.receiveShadow = false;
   const fl = add(g, new THREE.CircleGeometry(15, 48), toonMat(FLOOR[name], { map: TEX.mud }), 0, 0, 0); fl.rotation.x = -Math.PI / 2;
   const key = new THREE.PointLight('#ffe8c8', 11, 20, 1.4); key.position.set(2.5, 4.5, 4); g.add(key);

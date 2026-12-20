@@ -80,5 +80,7 @@ const still = shots.filter(s => ![...s.actors, ...(s.props || [])].some(e => e.m
 if (still.length > shots.length / 4) console.log(`NOTHING HAPPENS in ${still.length} of ${shots.length} shots (add a move or an action): ${still.join(' ')}`);
 const wps = reel.lines.reduce((n, l) => n + l.text.split(/\s+/).length, 0) / duration;
 if (wps < 3.3) console.log(`slow script: ${wps.toFixed(1)} words a second (aim 3.7)`);
+const full = shots.filter(s => s.actors.length + (s.props || []).filter(p => !['sun', 'moon', 'bulb'].includes(p.p)).length > 3).map(s => s.name);
+if (full.length) console.log(`TOO CROWDED (over 3 things do not fit a vertical frame): ${full.join(' ')}`);
 const long = shots.filter(s => s.t1 - s.t0 > 4).map(s => s.name);
 console.log(`timeline: ${duration} s, ${shots.length} shots, ${captions.length} captions${long.length ? `; over 4 s (add a shot): ${long.join(' ')}` : ''}`);

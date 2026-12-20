@@ -86,5 +86,6 @@ English: `"lang": "en"`, a voice such as `am_onyx`, no `tts`.
 | mood (music) | calm tension chase sad wonder dread triumph |
 | atmos | dust fireflies rain snow embers |
 
-Two actors: give them `x` -0.7 and 0.7. A prop and an actor together: separate them in `x`.
+Spacing is automatic: the engine moves actors and props apart so nothing passes through anything. `x` / `z` only say which side you want.
+Put at most **3 things** (people and props together) in one shot; more will not fit a vertical frame.
 A worked example: `lean/examples/sun.reel.json`.

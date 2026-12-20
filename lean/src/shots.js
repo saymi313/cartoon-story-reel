@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { TIMELINE } from './timeline.js';
 import { makeChar } from './toon.js';
 import { buildSet, makeProp, makeAtmos, makeShaft } from './sets.js';
+import { layout, propSize } from './layout.js';
 
 const lerp = (a, b, k) => a + (b - a) * k;
 const ss = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
@@ -57,7 +58,7 @@ function actor(world, a, O, t, sh) {
   const moving = does.includes('walk') || does.includes('run'), ry = FACE[a.face || 'cam'];
   const speed = does.includes('run') ? 2.6 : 1.1, d = moving ? speed * (t - sh.t0) - speed * (sh.t1 - sh.t0) / 2 : 0;
   c.group.visible = true;
-  c.group.position.set(O[0] + (a.x || 0) + Math.sin(ry) * d, 0, O[2] + (a.z || 0) + Math.cos(ry) * d);
+  c.group.position.set(O[0] + a.lx + Math.sin(ry) * d, 0, O[2] + a.lz + Math.cos(ry) * d);
   c.group.rotation.set(0, ry, 0);
   c.setExpr(a.expr || 'neutral');
   const gesture = does.find(x => ['point', 'beckon', 'hands_mouth', 'shrug', 'knock'].includes(x));
@@ -77,7 +78,8 @@ function actor(world, a, O, t, sh) {
   }
   if (a.hold) {
     const key = a.who + a.hold, h = (held[key] ||= makeProp(a.hold));
-    c.handR.add(h); h.visible = true; h.scale.setScalar(0.32); h.position.set(0, -0.3, 0.1);
+    const k = Math.min(0.32, 0.45 / Math.max(0.01, propSize(a.hold).h));
+    c.handR.add(h); h.visible = true; h.scale.setScalar(k); h.position.set(0, -propSize(a.hold).h * k * 0.6, 0.22);
   }
   move(c.group, a, t, sh.t0);
   if (does.includes('turn')) c.head.rotation.y = a.face === 'away' ? lerp(0, 2.4, ss(0.25, 0.65, u)) : lerp(-1.2, 0, ss(0.25, 0.65, u));
@@ -100,7 +102,7 @@ function move(obj, e, t, t0) {
     fly: () => { p.y += 7 * k * k; p.x += 1.5 * k * k; obj.rotation.z += 2.5 * k; },
     fall: () => { p.y += 5 * (1 - k * k) + 0.25 * Math.abs(Math.sin(Math.max(0, t - at - 0.7) * 14)) * Math.exp(-6 * Math.max(0, t - at - 0.7)); },
     rise: () => { p.y -= 2.4 * (1 - s); },
-    left: () => { p.x -= 5 * k * k; }, right: () => { p.x += 5 * k * k; }, enter: () => { p.x += 4.5 * (1 - s); },
+    left: () => { p.x -= 5 * k * k; }, right: () => { p.x += 5 * k * k; }, enter: () => { p.x += 4.5 * (1 - s) * ((e.lx ?? 0) < 0 ? -1 : 1); },
     tip: () => { obj.rotation.z -= 1.5 * k * k; },
     spin: () => { obj.rotation.y += Math.max(0, t - at) * 5; },
     shake: () => { if (t > at) p.x += 0.09 * Math.sin(t * 47); },
@@ -121,8 +123,8 @@ function placeProps(world, sh, O, t) {
     const key = q.p + (q.text || '') + (q.x || 0) + (q.z || 0);
     const g = (props[key] ||= makeProp(q.p, q.text));
     if (!g.parent) world.root.add(g);
-    g.visible = true; g.position.set(O[0] + (q.x || 0), q.y || 0, O[2] + (q.z || 0));
-    g.rotation.set(0, 0, 0); g.userData.open?.(0);
+    g.visible = true; g.position.set(O[0] + q.lx, q.y || 0, O[2] + q.lz);
+    g.rotation.set(0, q.ry || 0, 0); g.userData.open?.(0);
     g.scale.setScalar((q.s || 1) * (1 + 0.25 * pop(t, sh.t0 + 0.1, 0.35)));
     move(g, q, t, sh.t0);
   }
@@ -140,23 +142,35 @@ export const SHOTS = TIMELINE.shots.map(sh => ({
   name: sh.name, t0: sh.t0, t1: sh.t1, mode: sh.mode,
   apply(world, t, u) {
     const O = placeAll(world, sh, t);
+    layout(sh, extra[sh.set]?.userData.solids);
     const who = (sh.actors || []).map(a => actor(world, a, O, t, sh));
     placeProps(world, sh, O, t);
     flash(t);
     const fi = Math.max(0, (sh.actors || []).findIndex(a => a.who === sh.on));
     const prop = (sh.props || []).find(q => q.p === sh.on);
-    const focusObj = prop ? [O[0] + (prop.x || 0), 0, O[2] + (prop.z || 0)] : who[fi] ? who[fi].group.position.toArray() : [O[0], 0, O[2]];
+    const focusObj = prop ? [O[0] + prop.lx, 0, O[2] + prop.lz] : who[fi] ? who[fi].group.position.toArray() : [O[0], 0, O[2]];
     let [d, cy, ty, fov, yaw] = CAMS[sh.cam];
     if (prop) { const z = prop.s || 1; cy += 0.1; ty = (sh.cam === 'high' ? 0.9 : prop.p === 'sign' ? 1.6 : 0.95) * z; d = Math.max(d, 5.4) * z * 1.1; }
+    // group shots: aim at the middle of everyone and step back until all of them fit the narrow 9:16 frame
+    let midX = null, crowded = false;
+    if (['medium', 'wide', 'high', 'low'].includes(sh.cam)) {
+      const xs = [...sh.actors, ...(sh.props || [])].filter(e => e.lx !== undefined && !['sun', 'moon', 'bulb'].includes(e.p)).flatMap(e => [e.lx - (e.hw || 0.6), e.lx + (e.hw || 0.6)]);
+      if (xs.length > 1) {
+        const half = (Math.max(...xs) - Math.min(...xs)) / 2 + 0.15;
+        midX = O[0] + (Math.max(...xs) + Math.min(...xs)) / 2;
+        crowded = half > 1.5;
+        d = Math.max(d, Math.min(13, half / (Math.tan(fov * DEG / 2) * 0.5625)));
+      }
+    }
     if (sh.set === 'room') d = Math.min(d, 5.2);
     const dur = sh.t1 - sh.t0, k = 0.35 * ss(0, 1, u) + 0.65 * u;
     // punch-in: a hard cut to a tighter framing inside longer shots keeps something changing every 1-1.5 s
-    const punched = !prop && dur > 2 && u > 0.55 && !['feet', 'push'].includes(sh.cam);
+    const punched = !prop && !crowded && dur > 2 && u > 0.55 && !['feet', 'push'].includes(sh.cam);
     let dist = d * (sh.cam === 'push' ? lerp(1, 0.48, k) : lerp(1.16, 0.86, k));
     if (punched) { dist *= 0.74; yaw *= -0.6; ty += 0.12; }
     let yawR = yaw * DEG + (sh.cam === 'orbit' ? 0.9 * k : 0.3 * (k - 0.5));
     const side = sh.cam === 'side' || sh.cam === 'over' ? 1 : 0;
-    const target = [focusObj[0], ty, focusObj[2]];
+    const target = [midX ?? focusObj[0], ty, focusObj[2]];
     let pos = [target[0] + Math.sin(yawR) * dist, lerp(cy, cy + 0.12, side ? 0 : k), target[2] + Math.cos(yawR) * dist];
     const shake = (sh.fx || []).includes('shake') ? Math.exp(-6 * Math.max(0, t - sh.t0)) * Math.sin(t * 60) : 0;
     pos = [pos[0] + 0.12 * shake + 0.025 * Math.sin(t * 2.3), pos[1] + 0.08 * shake + 0.018 * Math.sin(t * 3.1), pos[2]];
