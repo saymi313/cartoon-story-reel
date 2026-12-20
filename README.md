@@ -194,7 +194,7 @@ agent to add them, or run these from the skill folder:
 
 | Sheet | Command |
 |---|---|
-| Body, parts and faces of one character | `"$REEL_PY" lean/character.py <body> <parts> <faces> characters/<name>` |
+| Parts and faces of one character (saved as `parts.png` and `faces.png` in `characters/<name>/`) | `"$REEL_PY" lean/character.py characters/<name>` |
 | Several front-view characters in a grid | `"$REEL_PY" lean/lineup.py <sheet> characters name1 name2 ...` (add `--keepface 148` to keep drawn faces) |
 | Expression heads, one person per row | `"$REEL_PY" lean/faces.py <sheet> characters name1 name2 ...` |
 | Crests, flags or objects, 3 x 3 | `"$REEL_PY" lean/logos.py <sheet> logos [--flags or --items] name1 ... name9` |
