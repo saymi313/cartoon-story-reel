@@ -35,6 +35,12 @@ export function footballErrors(reel) {
     for (const a of s.actors || []) {
       if (['ali', 'elder', 'churail'].includes(name(a))) errs.push(`${s.at}: "${a.who}" is a generic story character; use the real person ("fb-...")`);
       const drawn = fs.existsSync(`characters/${name(a)}/x_happy.png`);
+      const rig = `characters/${name(a)}/rig.json`;
+      if (fs.existsSync(rig)) {
+        const r = JSON.parse(fs.readFileSync(rig, 'utf8'));
+        if (r.keepFace && !r.cleanTorso) errs.push(`${name(a)}: chin still on the shirt; run  python <skill>/lean/torso.py characters/${name(a)}`);
+        if (r.exprs && !r.talkFaces) errs.push(`${name(a)}: no talking mouths; re-run lean/faces.py for this character`);
+      }
       if (drawn && !a.expr) errs.push(`${s.at}: ${name(a)} needs "expr" (neutral happy angry shocked crying) to match the line`);
     }
   }

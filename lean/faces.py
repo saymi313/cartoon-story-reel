@@ -42,6 +42,28 @@ for row, name in enumerate(names):
     if not wn: sys.exit(f'faces.py: no teeth found on {name} happy')
     ys, xs = np.where(wl == np.bincount(wl.ravel())[1:].argmax() + 1)
     rig['mouth'] = {'x': round(float(xs.min() + xs.max()) / 2, 1), 'y': round(float(ys.min() + ys.max()) / 2, 1), 'w': round(float(xs.max() - xs.min()) * .85, 1)}
+    # talking uses the character's own open mouth (from the shocked face), lined up on the nose
+    m = rig['mouth']; mx, my, mw = int(m['x']), int(m['y']), m['w']
+    face = {e: np.asarray(Image.open(d / f'x_{e}.png')).astype(float) for e in ('neutral', 'happy', 'shocked')}
+    def offset(base):
+        y0, y1, x0, x1 = int(my - .22 * nh), int(my - .07 * nh), int(W * .38), int(W * .62)
+        ref = base[y0:y1, x0:x1, :3]
+        return min(((np.abs(face['shocked'][y0 + dy:y1 + dy, x0 + dx:x1 + dx, :3] - ref).mean(), dx, dy)
+                    for dy in range(-14, 15, 2) for dx in range(-10, 11, 2)))[1:]
+    for e in ('neutral', 'happy'):
+        base = face[e]; dx, dy = offset(base)
+        src = np.roll(face['shocked'], (-dy, -dx), (0, 1))
+        for lv, open_ in ((1, .6), (2, 1.0)):
+            ax, ay = mw * .72, mw * .5 * open_
+            cy = my + ay * .35
+            yy, xx = np.mgrid[:H, :W]
+            r = np.sqrt(((xx - mx) / ax) ** 2 + ((yy - cy) / ay) ** 2)
+            alpha = np.clip((1.15 - r) / .3, 0, 1)[..., None]
+            sy = np.clip((my + mw * .18 + (yy - cy) / open_).astype(int), 0, H - 1)   # squashed for a half-open mouth
+            patch = src[sy, xx]
+            frame = base.copy(); frame[..., :3] = base[..., :3] * (1 - alpha) + patch[..., :3] * alpha
+            Image.fromarray(frame.astype(np.uint8)).save(d / f'x_{e}_talk{lv}.png')
+    rig['talkFaces'] = True
     rig['exprs'] = COLS
     rig['geo']['headH'] = round(rig['geo']['headW'] * H / W, 3)
     (d / 'rig.json').write_text(json.dumps(rig))

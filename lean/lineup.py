@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
+from torso import fix as torso_fix
 
 args = sys.argv[1:]
 # --keepface N: keep the drawn face (likenesses); N = height of the mouth above the feet, in sheet pixels
@@ -117,4 +118,5 @@ for name, sl in zip(names, figs):
         rig['keepFace'] = True
         rig['mouth'] = {'x': round(float((cols.min() + cols.max()) / 2 - hx0), 1), 'y': round(float(bottom - keep * UP - hy0), 1), 'w': 36 * UP}
     (d / 'rig.json').write_text(json.dumps(rig))
+    if keep: torso_fix(d, .42 if arm else .65)   # no chin or beard left on the shirt
     print(f"ok {name}: eyes {'found' if pairs else 'GUESSED'}, {rig['geo']}")

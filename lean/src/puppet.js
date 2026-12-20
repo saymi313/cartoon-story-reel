@@ -17,7 +17,7 @@ export async function loadPuppet(name) {
   const rig = await (await fetch(base + 'rig.json')).json();
   const names = ['head_front', 'head_three', 'head_side', 'head_back', 'torso_front', 'torso_three', 'torso_side',
     'hand_relaxed', 'hand_point', 'hand_fist', 'hand_open', 'hand_hold', 'shoe_l', 'shoe_r',
-    ...Object.keys(rig.faces), ...(rig.exprs || []).map(e => 'x_' + e), ...Array.from({ length: rig.talk }, (_, i) => `talk_${i}`)];
+    ...Object.keys(rig.faces), ...(rig.exprs || []).map(e => 'x_' + e), ...(rig.talkFaces ? ['x_neutral_talk1', 'x_neutral_talk2', 'x_happy_talk1', 'x_happy_talk2'] : []), ...Array.from({ length: rig.talk }, (_, i) => `talk_${i}`)];
   const img = {};
   await Promise.all(names.map(async n => { img[n] = await loadImg(base + n + '.png'); }));
   return { name, rig, img };
@@ -35,7 +35,9 @@ export function makePuppet(data) {
   const tinted = [];
   // characters imported from a line-up carry their own sizes
   const geo = rig.geo || {};
-  const headW = geo.headW || HEAD_W, torsoW = geo.torsoW || TORSO_W, torsoH = geo.torsoH || TORSO_H;
+  // a line-up head is shrunk to fit its body: at most about half the character's height, and not much wider than the shirt
+  const fit = geo.headH ? Math.min(1, (rig.keepFace ? 1.25 : 1.4) / geo.headH, 1.15 / geo.headW) : 1;
+  const headW = (geo.headW || HEAD_W) * fit, torsoW = geo.torsoW || TORSO_W, torsoH = geo.torsoH || TORSO_H;
   const hipY = geo.hip || HIP_Y, neckY = geo.neck || NECK_Y;
   const texture = src => { const t = new THREE.CanvasTexture(src); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
   const card = (src, w, h) => {
@@ -94,8 +96,8 @@ export function makePuppet(data) {
     const c = document.createElement('canvas'); c.width = img['head_' + v].width; c.height = img['head_' + v].height;
     canvases[v] = c; headTex[v] = texture(c);
   }
-  const headH = geo.headH || headW * img.head_front.height / img.head_front.width; // tall hair or a turban keeps its shape
-  const skull = card(canvases.front, headW, headH); skull.position.set(0, headH / 2 - 0.07, 0.04); head.add(skull);
+  const headH = (geo.headH && geo.headH * fit) || headW * img.head_front.height / img.head_front.width; // tall hair or a turban keeps its shape
+  const skull = card(canvases.front, headW, headH); skull.position.set(0, headH / 2 - (rig.cleanTorso ? 0.12 : 0.07), 0.04); head.add(skull);
 
   let cur = 'neutral', mouthLv = 0, view = 'front', flip = false, shown = '';
   const EXPR = { angry: 'angry', shocked: 'shocked', crying: 'sad', neutral: 'neutral', happy: 'happy', grin: 'grin', smile_evil: 'smug', terrified: 'shocked', scared: 'scared', worried: 'sad', stern: 'angry', blank: 'neutral', sleep: 'happy', relieved: 'happy' };
@@ -107,12 +109,9 @@ export function makePuppet(data) {
     const c = canvases[view], g = c.getContext('2d');
     g.clearRect(0, 0, c.width, c.height);
     const own = rig.exprs && (OWN[cur] || 'neutral'); // a drawn head per expression
-    g.drawImage(img[own ? 'x_' + own : 'head_' + view], 0, 0);
-    if (rig.keepFace) { // a likeness keeps its own face; only talking adds an open mouth over it
-      if (mouthLv && (!own || own === 'neutral' || own === 'happy')) { // the other faces already have open or set mouths
-        const t = img[`talk_${Math.min(mouthLv, 3)}`], m = rig.mouth, w = m.w * [0, 0.8, 0.95, 0.7][Math.min(mouthLv, 3)], h = w * t.height / t.width;
-        g.drawImage(t, m.x - w / 2, m.y - h * 0.4, w, h);
-      }
+    const talking = own && mouthLv && rig.talkFaces && (own === 'neutral' || own === 'happy');
+    g.drawImage(img[talking ? `x_${own}_talk${Math.min(mouthLv, 2)}` : own ? 'x_' + own : 'head_' + view], 0, 0);
+    if (rig.keepFace) { // a likeness keeps its own face: nothing generic is ever pasted over it
     } else if (view !== 'back') {
       const hw = img.head_front.width, sep = rig.face ? rig.face.sep : 0.446 * hw, k = sep / rig.browSep;   // face sheet -> head drawing
       const browY = (rig.face ? rig.face.y : img.head_front.height - 0.415 * hw) - 0.37 * sep; // measured up from the chin
