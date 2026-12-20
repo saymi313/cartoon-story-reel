@@ -24,6 +24,7 @@ const CAMS = {
 
 function placeAll(world, sh, t) {
   world.hideAll();
+  for (const h of Object.values(held)) h.visible = false;
   const mode = sh.mode;
   world.setMode(mode === 'day' ? 'morning' : mode === 'warm' ? 'room' : mode, 1);
   world.moonBeam.visible = sh.set === 'tree';
@@ -41,6 +42,10 @@ function placeAll(world, sh, t) {
     if (!a.obj.parent) world.root.add(a.obj);
     a.obj.position.set(O[0], 0, O[2]); a.obj.visible = true; a.update(t);
   }
+  const sun = world.root.children.find(o => o.isDirectionalLight && o.castShadow);
+  if (mode === 'day') world.dim(0.68, 0.5);
+  if (sun && !ORIGIN[sh.set]) { sun.position.set(O[0] - 7, 14, O[2] + 8); sun.target.position.set(O[0], 0, O[2]); sun.target.updateMatrixWorld(); }
+  else if (sun) { sun.target.position.set(0, 0, -2); sun.target.updateMatrixWorld(); }
   shaft ||= makeShaft(); if (!shaft.parent) world.root.add(shaft);
   shaft.visible = !!sh.shaft; shaft.position.set(O[0] - 1.6, 4, O[2] - 1.2);
   return O;
@@ -64,7 +69,17 @@ function actor(world, a, O, t, sh) {
   if (does.includes('armsUp')) pose.armsUp = 1;
   if (does.includes('lookDown')) pose.lookDown = ss(0, 0.6, u);
   if (does.includes('lantern')) pose.lantern = 0.85;
+  if (does.includes('leanin')) pose.lean = 0.28 * ss(0.1, 0.6, u);
   c.pose(pose);
+  if (does.includes('sit')) {
+    c.group.position.y -= 0.22;
+    for (const leg of [c.parts.legL, c.parts.legR]) { leg.hip.rotation.x = -1.5; leg.knee.rotation.x = 1.5; }
+  }
+  if (a.hold) {
+    const key = a.who + a.hold, h = (held[key] ||= makeProp(a.hold));
+    c.handR.add(h); h.visible = true; h.scale.setScalar(0.32); h.position.set(0, -0.3, 0.1);
+  }
+  move(c.group, a, t, sh.t0);
   if (does.includes('turn')) c.head.rotation.y = a.face === 'away' ? lerp(0, 2.4, ss(0.25, 0.65, u)) : lerp(-1.2, 0, ss(0.25, 0.65, u));
   if (does.includes('lantern')) { const L = world.lantern; c.handR.add(L.group); L.group.position.set(0, -(L.grip ?? 0.47), 0); L.group.visible = true; L.setLit(0.55 - 0.1 * Math.sin(t * 19)); }
   if (does.includes('backfeet')) { // read side-on: face 'right' or 'left', feet point the other way
@@ -77,15 +92,39 @@ function actor(world, a, O, t, sh) {
   return c;
 }
 
+// an event: moves a prop or an actor, starting at its "at" time (compiled from the word it happens on)
+function move(obj, e, t, t0) {
+  if (!e.move) return;
+  const at = e.at ?? t0 + 0.15, k = Math.min(1, Math.max(0, (t - at) / 0.7)), s = k * k * (3 - 2 * k), p = obj.position;
+  const M = {
+    fly: () => { p.y += 7 * k * k; p.x += 1.5 * k * k; obj.rotation.z += 2.5 * k; },
+    fall: () => { p.y += 5 * (1 - k * k) + 0.25 * Math.abs(Math.sin(Math.max(0, t - at - 0.7) * 14)) * Math.exp(-6 * Math.max(0, t - at - 0.7)); },
+    rise: () => { p.y -= 2.4 * (1 - s); },
+    left: () => { p.x -= 5 * k * k; }, right: () => { p.x += 5 * k * k; }, enter: () => { p.x += 4.5 * (1 - s); },
+    tip: () => { obj.rotation.z -= 1.5 * k * k; },
+    spin: () => { obj.rotation.y += Math.max(0, t - at) * 5; },
+    shake: () => { if (t > at) p.x += 0.09 * Math.sin(t * 47); },
+    pop: () => { obj.scale.multiplyScalar(t < at ? 0.001 : 1 + 0.35 * Math.sin(Math.min(1, k * 1.4) * Math.PI) - (1 - Math.min(1, k * 2.5))); },
+    vanish: () => { obj.scale.multiplyScalar(Math.max(0.001, 1 - s)); p.y += s; },
+    grow: () => { obj.scale.multiplyScalar(1 + 1.3 * s); },
+    open: () => {},
+  };
+  M[e.move]();
+  obj.userData.open?.(e.move === 'open' ? s : 0);
+}
+
+const held = {};
 const props = {};
 function placeProps(world, sh, O, t) {
   for (const p of Object.values(props)) p.visible = false;
   for (const q of sh.props || []) {
-    const key = q.p + (q.text || '') + (q.x || 0);
+    const key = q.p + (q.text || '') + (q.x || 0) + (q.z || 0);
     const g = (props[key] ||= makeProp(q.p, q.text));
     if (!g.parent) world.root.add(g);
     g.visible = true; g.position.set(O[0] + (q.x || 0), q.y || 0, O[2] + (q.z || 0));
+    g.rotation.set(0, 0, 0); g.userData.open?.(0);
     g.scale.setScalar((q.s || 1) * (1 + 0.25 * pop(t, sh.t0 + 0.1, 0.35)));
+    move(g, q, t, sh.t0);
   }
 }
 
@@ -112,15 +151,15 @@ export const SHOTS = TIMELINE.shots.map(sh => ({
     if (sh.set === 'room') d = Math.min(d, 5.2);
     const dur = sh.t1 - sh.t0, k = 0.35 * ss(0, 1, u) + 0.65 * u;
     // punch-in: a hard cut to a tighter framing inside longer shots keeps something changing every 1-1.5 s
-    const punched = dur > 2.2 && u > 0.55 && !['feet', 'push'].includes(sh.cam);
-    let dist = d * (sh.cam === 'push' ? lerp(1, 0.48, k) : lerp(1.06, 0.93, k));
+    const punched = !prop && dur > 2 && u > 0.55 && !['feet', 'push'].includes(sh.cam);
+    let dist = d * (sh.cam === 'push' ? lerp(1, 0.48, k) : lerp(1.16, 0.86, k));
     if (punched) { dist *= 0.74; yaw *= -0.6; ty += 0.12; }
-    let yawR = yaw * DEG + (sh.cam === 'orbit' ? 0.9 * k : 0.08 * (k - 0.5));
+    let yawR = yaw * DEG + (sh.cam === 'orbit' ? 0.9 * k : 0.3 * (k - 0.5));
     const side = sh.cam === 'side' || sh.cam === 'over' ? 1 : 0;
     const target = [focusObj[0], ty, focusObj[2]];
     let pos = [target[0] + Math.sin(yawR) * dist, lerp(cy, cy + 0.12, side ? 0 : k), target[2] + Math.cos(yawR) * dist];
     const shake = (sh.fx || []).includes('shake') ? Math.exp(-6 * Math.max(0, t - sh.t0)) * Math.sin(t * 60) : 0;
-    pos = [pos[0] + 0.12 * shake, pos[1] + 0.08 * shake, pos[2]];
+    pos = [pos[0] + 0.12 * shake + 0.025 * Math.sin(t * 2.3), pos[1] + 0.08 * shake + 0.018 * Math.sin(t * 3.1), pos[2]];
     const i = TIMELINE.shots.indexOf(sh);
     return { pos, target, fov, roll: (i % 2 ? 3 : -3) * DEG * (0.6 + 0.4 * k), focus: Math.hypot(pos[0] - target[0], pos[1] - target[1], pos[2] - target[2]), aperture: 0.4,
       grade: sh.mode === 'day' || sh.mode === 'warm' ? 'room' : sh.mode };

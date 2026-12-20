@@ -6,8 +6,9 @@ const SETS = 'village tree room city street office classroom palace fort desert 
 const CAMS = 'close medium wide low high feet side orbit push over prop'.split(' ');
 const WHO = 'ali elder churail villagerA villagerB ammi'.split(' ');
 const EXPR = 'neutral happy stern scared terrified grin worried blank sleep smile_evil relieved'.split(' ');
-const DO = 'walk run talk point beckon hands_mouth shrug knock react armsUp lookDown lantern turn backfeet'.split(' ');
-const PROPS = 'sign chest coins crown globe book desk phone clock pillar rock grave crate tree map'.split(' ');
+const DO = 'walk run talk point beckon hands_mouth shrug knock react armsUp lookDown lantern turn backfeet sit leanin'.split(' ');
+const PROPS = 'sign chest coins crown globe book desk phone clock pillar rock grave crate tree map car house building lift door bed button box bulb sun moon money chair'.split(' ');
+const MOVES = 'fly fall rise left right enter tip spin shake pop vanish grow open'.split(' ');
 const MODES = 'night day red warm'.split(' ');
 const ATMOS = 'dust fireflies rain snow embers'.split(' ');
 const MOODS = 'calm tension chase sad wonder dread triumph'.split(' ');
@@ -19,8 +20,8 @@ reel.lines.forEach((l, i) => {
   (l.shots || []).forEach((s, j) => {
     const at = `line ${i + 1} shot ${j + 1}`;
     chk(s.set, SETS, at); chk(s.cam, CAMS, at); chk(s.mode, MODES, at); chk(s.atmos, ATMOS, at); chk(s.mood, MOODS, at);
-    (s.actors || []).forEach(a => { chk(a.who, WHO, at); chk(a.expr, EXPR, at); (a.do || []).forEach(d => chk(d, DO, at)); });
-    (s.props || []).forEach(p => chk(p.p, PROPS, at));
+    (s.actors || []).forEach(a => { chk(a.who, WHO, at); chk(a.expr, EXPR, at); (a.do || []).forEach(d => chk(d, DO, at)); chk(a.move, MOVES, at); chk(a.hold, PROPS, at); });
+    (s.props || []).forEach(p => { chk(p.p, PROPS, at); chk(p.move, MOVES, at); });
     if (j > 0 && !s.w) errs.push(`${at}: needs "w" (the word it cuts on)`);
     if (j > 0 && s.w && !l.text.toLowerCase().includes(s.w.toLowerCase())) errs.push(`${at}: word "${s.w}" is not in the line`);
   });
@@ -28,7 +29,7 @@ reel.lines.forEach((l, i) => {
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 
 if (process.argv[2] === 'script') {
-  fs.writeFileSync('script.json', JSON.stringify({ lang: reel.lang || 'en', voice: reel.voice, speed: reel.speed || (reel.lang === 'hinglish' ? 1.35 : 1.3), lines: reel.lines.map(l => ({ text: l.text, tts: l.tts, gap: l.gap ?? 0.06 })) }, null, 1));
+  fs.writeFileSync('script.json', JSON.stringify({ lang: reel.lang || 'en', voice: reel.voice, speed: reel.speed || (reel.lang === 'hinglish' ? 1.3 : 1.3), lines: reel.lines.map(l => ({ text: l.text, tts: l.tts, gap: l.gap ?? 0.06 })) }, null, 1));
   process.exit(0);
 }
 const vl = JSON.parse(fs.readFileSync('audio/vo.lines.json', 'utf8'));
@@ -52,18 +53,27 @@ reel.lines.forEach((l, i) => {
     const start = shots.length ? times[Math.max(0, wi)] : 0;
     const sh = { ...s, set: s.set || prev.set, mode: s.mode || prev.mode, cam: s.cam || prev.cam, mood: s.mood || prev.mood,
       actors: s.actors || [], name: `s${String(shots.length + 1).padStart(2, '0')}`, t0: +start.toFixed(3) };
+    // an event happens on its word: {"move": "fly", "w": "ud"}
+    const at = e => { const k = e.w ? words.findIndex(w => w.toLowerCase().includes(e.w.toLowerCase())) : -1; return e.move && k >= 0 ? { ...e, at: +times[k].toFixed(3) } : e; };
+    sh.actors = sh.actors.map(at); if (sh.props) sh.props = sh.props.map(at);
     prev = sh;
     shots.push(sh);
-    if (s.fx?.includes('flash')) flashes.push({ t: sh.t0, color: '#fff2d8' });
+    if (sh.t0 > 0.3 && s.fx?.includes('flash')) flashes.push({ t: sh.t0, color: '#fff2d8' });
     if (s.fx?.includes('redflash')) flashes.push({ t: sh.t0, color: '#ff1020' });
   });
 });
 const duration = +(vl.at(-1).t1 + 0.9).toFixed(2);
 shots.forEach((s, i) => { s.t1 = i + 1 < shots.length ? shots[i + 1].t0 : duration; if (s.t1 - s.t0 < 0.5) errs.push(`${s.name}: only ${(s.t1 - s.t0).toFixed(2)} s long, remove it or move its word`); });
+// an event must have time to play before the cut
+for (const s of shots) for (const e of [...s.actors, ...(s.props || [])]) if (e.at !== undefined) e.at = +Math.max(s.t0 + 0.05, Math.min(e.at, s.t1 - 0.75)).toFixed(3);
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 const tl = { duration, shots, flashes };
 fs.writeFileSync('src/timeline.json', JSON.stringify(tl));
 fs.writeFileSync('src/timeline.js', `export const TIMELINE = ${JSON.stringify(tl)};\n`);
 fs.writeFileSync('src/timing.js', `export const DURATION = ${duration};\nexport const CAPTIONS = ${JSON.stringify(captions)};\nexport const retime = () => CAPTIONS;\n`);
+const still = shots.filter(s => ![...s.actors, ...(s.props || [])].some(e => e.move || e.do?.length)).map(s => s.name);
+if (still.length > shots.length / 4) console.log(`NOTHING HAPPENS in ${still.length} of ${shots.length} shots (add a move or an action): ${still.join(' ')}`);
+const wps = reel.lines.reduce((n, l) => n + l.text.split(/\s+/).length, 0) / duration;
+if (wps < 3.3) console.log(`slow script: ${wps.toFixed(1)} words a second (aim 3.7)`);
 const long = shots.filter(s => s.t1 - s.t0 > 4).map(s => s.name);
 console.log(`timeline: ${duration} s, ${shots.length} shots, ${captions.length} captions${long.length ? `; over 4 s (add a shot): ${long.join(' ')}` : ''}`);

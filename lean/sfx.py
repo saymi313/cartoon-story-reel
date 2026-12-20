@@ -181,6 +181,16 @@ def main():
                 place(mix, noise_hit(400 + j, 0.14, 30, 120, 1400), h, 0.22)
         if s.get("atmos") == "rain":
             place(mix, filt(rng(i).standard_normal(int((s["t1"] - x) * SR)), [800, 6000], "bandpass"), x, 0.05)
+        for e in s["actors"] + s.get("props", []):
+            m, at = e.get("move"), e.get("at", x + 0.15)
+            if m in ("fly", "left", "right", "enter", "rise", "spin", "vanish"):
+                place(mix, noise_hit(500 + i, 0.6, 5, 400, 5000), at, 0.22)
+            if m in ("fall", "tip"):
+                place(mix, drum(55, 0.6, 7, 2.0), at + 0.65, 0.7)
+                place(mix, noise_hit(600 + i, 0.3, 15, 100, 2000), at + 0.65, 0.25)
+            if m in ("pop", "grow", "open"):
+                place(mix, bell(86, 0.5), at, 0.14)
+                place(mix, noise_hit(700 + i, 0.12, 35, 600, 3000), at, 0.2)
         if "silence" in cues:
             mix[int(x * SR):int(min(DUR, x + 0.7) * SR)] *= 0.08
         prev = s

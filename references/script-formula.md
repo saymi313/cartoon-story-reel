@@ -3,7 +3,7 @@
 **Read this first.** Where the older notes below disagree (word count, speed, sentence length), this section wins.
 
 ## Script style (the default for every reel)
-**Pace:** 210-225 words for 60 s, about 3.7 words a second. Hinglish at `"speed": 1.35` reads at that pace (measured); start English at 1.3 and check the length.
+**Pace:** 210-225 words for 60 s, about 3.7 words a second. Hinglish at `"speed": 1.3` is about that pace (measured 3.0 words a second at 1.2 and 3.7 at 1.35); start English at 1.3 and check the length.
 Keep `gap` at 0.06, and 0.25 only before the big shock. **Sentences:** about 13 words, flowing with "and / so / then / but" (aur, toh, phir, lekin).
 Address the viewer as "you" (tum) throughout, about one time every 3 seconds.
 

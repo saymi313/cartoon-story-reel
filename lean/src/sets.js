@@ -62,13 +62,26 @@ const PROP = {
   book(g) { box(g, 0.9, 0.9, 0.8, '#6a4228', 0, 0.45, 0, { map: TEX.wood }); for (const s of [-1, 1]) { const p = box(g, 0.42, 0.06, 0.55, '#f4ecd8', s * 0.22, 0.95, 0); p.rotation.z = s * 0.18; } },
   desk(g) { box(g, 1.5, 0.1, 0.8, '#8a5a34', 0, 0.85, 0, { map: TEX.wood }); for (const x of [-0.65, 0.65]) box(g, 0.1, 0.82, 0.7, '#6a4228', x, 0.41, 0); box(g, 0.55, 0.4, 0.05, '#20243a', 0, 1.15, -0.15); },
   phone(g) { box(g, 0.34, 0.65, 0.06, '#20202c', 0, 1.3, 0); const s = add(g, new THREE.PlaneGeometry(0.29, 0.56), new THREE.MeshBasicMaterial({ color: '#90d0ff' }), 0, 1.3, 0.035); s.layers.set(GLOW_LAYER); },
-  clock(g) { const f = cyl(g, 0.6, 0.6, 0.12, '#f4ecd8', 0, 1.9, 0); f.rotation.x = Math.PI / 2; add(g, new THREE.TorusGeometry(0.6, 0.06, 12, 48), toonMat('#8a2030'), 0, 1.9, 0.06); box(g, 0.05, 0.45, 0.03, INK, 0, 2.1, 0.09); box(g, 0.32, 0.06, 0.03, INK, 0.14, 1.9, 0.09); },
+  clock(g, text = '3:00') { const [h, m] = text.split(':').map(Number); const f = cyl(g, 0.6, 0.6, 0.12, '#f4ecd8', 0, 1.9, 0); f.rotation.x = Math.PI / 2; add(g, new THREE.TorusGeometry(0.6, 0.06, 12, 48), toonMat('#8a2030'), 0, 1.9, 0.06); for (const [len, th, a] of [[0.45, 0.05, (m || 0) * Math.PI / 30], [0.3, 0.075, ((h % 12) + (m || 0) / 60) * Math.PI / 6]]) { const p = new THREE.Group(); p.position.set(0, 1.9, 0.09); p.rotation.z = -a; box(p, th, len, 0.03, INK, 0, len / 2, 0); g.add(p); } },
   pillar(g) { cyl(g, 0.3, 0.36, 4, '#e8d8b0', 0, 2, 0); box(g, 0.9, 0.2, 0.9, '#f0c850', 0, 4.05, 0); box(g, 0.9, 0.2, 0.9, '#f0c850', 0, 0.1, 0); },
   rock(g) { const m = add(g, new THREE.DodecahedronGeometry(0.6, 0), toonMat('#8a7868', { map: TEX.mud }), 0, 0.3, 0); m.scale.y = 0.7; },
   grave(g) { box(g, 0.8, 1.0, 0.2, '#6a7088', 0, 0.5, 0, { map: TEX.plaster }); const c = cyl(g, 0.4, 0.4, 0.2, '#6a7088', 0, 1.0, 0); c.rotation.x = Math.PI / 2; },
   crate(g) { box(g, 0.8, 0.8, 0.8, '#a07040', 0, 0.4, 0, { map: TEX.wood }); },
   tree(g) { cyl(g, 0.18, 0.3, 2.4, '#5a3820', 0, 1.2, 0); for (const [x, y, r] of [[0, 3, 1.1], [-0.7, 2.6, 0.7], [0.7, 2.7, 0.75]]) ball(g, r, '#2f6a40', x, y, 0); },
   map(g) { box(g, 1.8, 0.1, 1.2, '#6a4228', 0, 0.9, 0, { map: TEX.wood }); const t = canvasTex(512, 340, (c, w, h) => { c.fillStyle = '#e8cf98'; c.fillRect(0, 0, w, h); const r = rng(11); c.fillStyle = '#b89058'; for (let i = 0; i < 9; i++) blob(c, r() * w, r() * h, 20 + r() * 50, '#b89058'); c.setLineDash([16, 12]); c.strokeStyle = '#b02030'; c.lineWidth = 8; c.beginPath(); c.moveTo(60, 280); c.bezierCurveTo(160, 60, 320, 300, 450, 80); c.stroke(); }); const m = add(g, new THREE.PlaneGeometry(1.7, 1.1), toonMat('#ffffff', { map: t }), 0, 0.96, 0); m.rotation.x = -Math.PI / 2; for (const x of [-0.8, 0.8]) box(g, 0.1, 0.85, 1.0, '#5a3820', x, 0.43, 0); },
+  car(g) { box(g, 2.0, 0.55, 1.0, '#d03848', 0, 0.55, 0); box(g, 1.1, 0.5, 0.95, '#e86070', -0.1, 1.05, 0); box(g, 0.45, 0.32, 0.98, '#bfe4f4', 0.15, 1.08, 0); for (const x of [-0.65, 0.65]) for (const z of [-0.5, 0.5]) { const w = cyl(g, 0.3, 0.3, 0.18, '#20202c', x, 0.3, z); w.rotation.x = Math.PI / 2; } },
+  house(g) { box(g, 1.9, 1.5, 1.4, '#e0a060', 0, 0.75, 0); const r = add(g, new THREE.ConeGeometry(1.55, 1.0, 4), toonMat('#a03830'), 0, 2.0, 0); r.rotation.y = Math.PI / 4; box(g, 0.45, 0.85, 0.05, '#6a3a28', 0, 0.43, 0.72); for (const x of [-0.6, 0.6]) box(g, 0.35, 0.35, 0.05, '#ffd070', x, 0.95, 0.72); },
+  building(g) { box(g, 1.5, 4.2, 1.2, '#4a5890', 0, 2.1, 0); for (let y = 0.6; y < 4; y += 0.6) for (const x of [-0.45, 0, 0.45]) box(g, 0.24, 0.3, 0.05, (x + y * 3) % 1 > 0.4 ? '#ffd070' : '#202848', x, y, 0.62); },
+  lift(g) { box(g, 2.6, 3.4, 0.2, '#8890a0', 0, 1.7, -0.5); box(g, 1.8, 2.8, 0.06, '#181828', 0, 1.4, -0.38); const d = [-1, 1].map(s => box(g, 0.9, 2.8, 0.1, '#c8ccd8', s * 0.45, 1.4, -0.28)); box(g, 0.6, 0.28, 0.08, '#ff5030', 0, 3.1, -0.36); g.userData.open = k => d.forEach((m, i) => { m.position.x = (i ? 1 : -1) * (0.45 + 0.8 * k); m.scale.x = 1 - 0.75 * k; }); },
+  door(g) { box(g, 1.5, 2.9, 0.12, '#4a2a1a', 0, 1.45, -0.15); box(g, 1.2, 2.6, 0.04, '#101020', 0, 1.3, -0.07); const h = new THREE.Group(); h.position.set(-0.6, 0, 0); g.add(h); box(h, 1.2, 2.6, 0.08, '#8a5028', 0.6, 1.3, 0, { map: TEX.wood }); ball(h, 0.07, '#f4c430', 1.05, 1.25, 0.08); g.userData.open = k => { h.rotation.y = -1.7 * k; }; },
+  bed(g) { box(g, 2.2, 0.35, 1.1, '#6a4228', 0, 0.4, 0, { map: TEX.wood }); box(g, 2.1, 0.25, 1.05, '#b8324a', 0.05, 0.68, 0); box(g, 0.45, 0.18, 0.75, '#efe2c8', -0.78, 0.88, 0); box(g, 0.12, 1.0, 1.1, '#5a3820', -1.1, 0.6, 0); },
+  button(g) { box(g, 0.8, 0.9, 0.6, '#505868', 0, 0.45, 0); const b = cyl(g, 0.26, 0.28, 0.22, '#e02838', 0, 1.0, 0); g.userData.open = k => { b.position.y = 1.0 - 0.14 * Math.sin(Math.min(1, k) * Math.PI); }; },
+  box(g) { box(g, 0.9, 0.8, 0.9, '#7a3a9a', 0, 0.4, 0); box(g, 0.14, 0.82, 0.92, '#f4c430', 0, 0.4, 0); const l = new THREE.Group(); l.position.set(0, 0.86, -0.48); g.add(l); box(l, 1.0, 0.14, 1.0, '#8a48b0', 0, 0, 0.48); g.userData.open = k => { l.rotation.x = -2.0 * k; }; },
+  bulb(g) { cyl(g, 0.02, 0.02, 1.4, INK, 0, 3.4, 0); cyl(g, 0.12, 0.14, 0.2, '#505868', 0, 2.65, 0); const b = add(g, new THREE.SphereGeometry(0.26, 24, 18), new THREE.MeshBasicMaterial({ color: '#ffe890' }), 0, 2.32, 0); g.userData.open = k => b.material.color.set(k > 0.5 ? '#303040' : '#ffe890'); },
+  sun(g) { add(g, new THREE.SphereGeometry(0.75, 32, 24), new THREE.MeshBasicMaterial({ color: '#ffc040', fog: false }), 0, 2.6, -1); },
+  moon(g) { add(g, new THREE.SphereGeometry(0.6, 32, 24), new THREE.MeshBasicMaterial({ color: '#e8ecf8', fog: false }), 0, 2.7, -1); },
+  money(g) { const r = rng(13); for (let i = 0; i < 14; i++) { const m = box(g, 0.5, 0.07, 0.26, '#60b060', (r() - 0.5) * 0.9, 0.05 + i * 0.05, (r() - 0.5) * 0.5); m.rotation.y = r() * 3; } },
+  chair(g) { box(g, 0.75, 0.1, 0.7, '#8a5a34', 0, 0.55, 0, { map: TEX.wood }); box(g, 0.75, 0.9, 0.1, '#8a5a34', 0, 1.05, -0.33); for (const x of [-0.3, 0.3]) for (const z of [-0.28, 0.28]) box(g, 0.08, 0.55, 0.08, '#6a4228', x, 0.27, z); },
 };
 export const PROPS = Object.keys(PROP);
 export function makeProp(name, text) { const g = new THREE.Group(); PROP[name](g, text); return g; }
@@ -79,7 +92,8 @@ export function makeAtmos(kind) {
   const [color, size, vy, sway] = ATMOS[kind], n = kind === 'rain' ? 900 : 260, r = rng(21);
   const base = Array.from({ length: n }, () => [(r() - 0.5) * 12, r() * 6, (r() - 0.5) * 12, r() * 7]);
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color, size, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const dot = canvasTex(64, 64, c => { const g = c.createRadialGradient(32, 32, 2, 32, 32, 30); g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: dot, color, size: size * 1.6, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending }));
   pts.layers.set(GLOW_LAYER); pts.frustumCulled = false;
   const update = t => { const p = geo.attributes.position; base.forEach(([x, y, z, ph], i) => p.setXYZ(i, x + sway * Math.sin(t * 1.3 + ph) * 3, (((y + vy * t) % 6) + 6) % 6, z + sway * Math.cos(t + ph) * 3)); p.needsUpdate = true; };
   return { obj: pts, update };

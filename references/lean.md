@@ -23,7 +23,7 @@ choice/question tool. Only if there is no such tool, show a numbered list. Ask b
 5. Hand over `out/<slug>.mp4`.
 
 ## Script style (the default for every reel)
-**Pace:** 210-225 words for 60 s, about 3.7 words a second. Hinglish at `"speed": 1.35` reads at that pace (measured); start English at 1.3 and check the length.
+**Pace:** 210-225 words for 60 s, about 3.7 words a second. Hinglish at `"speed": 1.3` is about that pace (measured 3.0 words a second at 1.2 and 3.7 at 1.35); start English at 1.3 and check the length.
 Keep `gap` at 0.06, and 0.25 only before the big shock. **Sentences:** about 13 words, flowing with "and / so / then / but" (aur, toh, phir, lekin).
 Address the viewer as "you" (tum) throughout, about one time every 3 seconds.
 
@@ -44,9 +44,20 @@ Every phrase names something visible, so the picture changes with the words (30-
 - **Hook:** think of 5 openings in the shape above, use the best.
 - Put `impact` / `shake` / `silence` / `riser` on reveals. Facts must be true; folk tales are told as tales.
 
+## Every shot needs something to happen (this matters most)
+The reference never just shows a character standing. When the line says it, **show it**: the lift opens, the car flies, the box pops, the man sits.
+Give most shots a `move` on a prop or actor, or an action in `do`, timed to its word with `"w"`. Name the thing the line names (a lift line needs the lift).
+`compile.mjs` warns when more than a quarter of the shots are still.
+
+```json
+"props": [ { "p": "car", "x": 1.2, "move": "fly", "w": "ud" } ],
+"actors": [ { "who": "ali", "do": ["sit"], "hold": "phone" }, { "who": "elder", "x": -1, "move": "enter" } ]
+```
+`move`: fly fall rise left right enter tip spin shake pop vanish grow open (open: lift, door, box lid, button press, bulb off).
+
 ## reel.json
 ```json
-{ "title": "...", "lang": "hinglish", "voice": "hm_omega", "speed": 1.35,
+{ "title": "...", "lang": "hinglish", "voice": "hm_omega", "speed": 1.3,
   "lines": [ { "text": "Roman caption words", "tts": "देवनागरी (Hinglish only)", "gap": 0.06,
     "shots": [ { "set": "city", "mode": "night", "cam": "wide", "mood": "calm", "on": "ali",
                  "actors": [ { "who": "ali", "expr": "happy", "do": ["walk"], "face": "halfright", "x": 0, "z": 0 } ],
@@ -63,9 +74,9 @@ English: `"lang": "en"`, a voice such as `am_onyx`, no `tts`.
 | cam | close, medium, wide, low, high, feet, side, orbit, push, over, prop. `on` = the actor or prop it frames |
 | who | ali (young man), elder, churail, ammi (mother), villagerA, villagerB |
 | expr | neutral happy stern scared terrified grin worried blank sleep smile_evil relieved |
-| do | walk run talk point beckon hands_mouth shrug knock react armsUp lookDown lantern turn backfeet (use with cam feet/side and face right) |
+| do | walk run talk point beckon hands_mouth shrug knock react armsUp lookDown lantern turn sit leanin backfeet (use with cam feet/side and face right); `hold`: any small prop |
 | face | cam right left away halfright halfleft |
-| props | sign (with text) chest coins crown globe book desk phone clock pillar rock grave crate tree map |
+| props | sign (with text) chest coins crown globe book desk phone clock (text "11:45") pillar rock grave crate tree map car house building lift door bed button box bulb sun moon money chair |
 | fx / sfx | impact shake flash redflash / riser silence knock door heartbeat stab |
 | mood (music) | calm tension chase sad wonder dread triumph |
 | atmos | dust fireflies rain snow embers |

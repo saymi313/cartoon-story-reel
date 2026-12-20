@@ -21,6 +21,8 @@ const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuff
 renderer.setPixelRatio(1);
 renderer.setSize(W, H);
 renderer.autoClear = true;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.getElementById('gl').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -114,6 +116,7 @@ const dofMat = new THREE.ShaderMaterial({
       col += b / 16. * bloom * 2.2;
       // grade
       col = max(col - 0.012, 0.) * 1.02;                 // black point: ink and deep shadow reach true black
+      col = pow(col, vec3(0.9));                        // lift the mid-tones: night scenes stay readable on a phone
       col = col * gain + lift * (1. - col) * smoothstep(0., 0.08, col);
       float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
       col = mix(vec3(l), col, sat);

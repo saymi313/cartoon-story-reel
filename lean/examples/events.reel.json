@@ -1,0 +1,13 @@
+{ "title": "Events test", "lang": "hinglish", "voice": "hm_omega",
+"lines": [
+ { "text": "Socho, tum lift mein ghuste ho aur button dabate ho, aur darwaza khulta hi nahi.", "tts": "सोचो, तुम लिफ़्ट में घुसते हो और बटन दबाते हो, और दरवाज़ा खुलता ही नहीं।", "shots": [
+   { "set": "office", "mode": "day", "cam": "wide", "on": "ali", "mood": "calm", "props": [{ "p": "lift", "z": -1.2, "move": "open", "w": "lift" }], "actors": [{ "who": "ali", "expr": "happy", "x": 1.2, "face": "halfleft", "do": ["walk"] }] },
+   { "w": "button", "cam": "prop", "on": "button", "props": [{ "p": "button", "move": "open", "w": "dabate" }] },
+   { "w": "darwaza", "cam": "medium", "on": "ali", "props": [{ "p": "lift", "z": -1.2 }], "actors": [{ "who": "ali", "expr": "scared", "do": ["react", "knock"] }], "fx": ["shake"] } ] },
+ { "text": "Phir achanak gaariyan hawa mein ud jati hain aur ghar gir jate hain.", "tts": "फिर अचानक गाड़ियाँ हवा में उड़ जाती हैं और घर गिर जाते हैं।", "shots": [
+   { "set": "street", "cam": "wide", "mood": "chase", "props": [{ "p": "car", "x": -1.3, "move": "fly", "w": "ud" }, { "p": "car", "x": 1.5, "z": -2, "move": "fly", "w": "jati" }], "actors": [{ "who": "ali", "expr": "terrified", "do": ["armsUp", "react"] }] },
+   { "w": "ghar", "cam": "low", "on": "house", "props": [{ "p": "house", "move": "tip", "w": "gir" }], "fx": ["impact"] } ] },
+ { "text": "Tum kursi par baithe phone dekhte ho, aur ek dabba khud khul jata hai.", "tts": "तुम कुर्सी पर बैठे फ़ोन देखते हो, और एक डब्बा ख़ुद खुल जाता है।", "shots": [
+   { "set": "city", "mode": "night", "cam": "medium", "on": "ali", "mood": "tension", "atmos": "snow", "props": [{ "p": "chair" }], "actors": [{ "who": "ali", "do": ["sit", "leanin"], "hold": "phone", "expr": "blank" }] },
+   { "w": "dabba", "cam": "prop", "on": "box", "props": [{ "p": "box", "move": "open", "w": "khul" }, { "p": "clock", "text": "11:45", "x": -1.4, "z": -1 }] } ] }
+] }
