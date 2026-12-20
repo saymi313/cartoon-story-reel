@@ -37,6 +37,7 @@ or another agent use its choice/question tool. Only if there is no such tool, sh
 1. `python <skill>/lean/research.py horror folk history --lang hinglish --out <REEL_HOME>/research` (use `en`, or name only the niche
    the user wants). It reads view counts of YouTube short videos with yt-dlp, downloads nothing, and writes `research.json` and
    `dashboard.html`. Re-use a result less than 7 days old.
+   The search is a thin sample: check the titles fit the niche, and if a niche has under 10 videos, add web searches.
 2. No yt-dlp: do 3-4 web searches instead. Do not install it without asking.
 3. Suggest 5 topics drawn from what is being watched, each with its hook and the video (title, views, link) that supports it.
    Football topics: search the web for this week's stories instead.

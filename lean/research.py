@@ -1,7 +1,7 @@
 # python research.py [horror folk history] [--lang en|hinglish|both] [--out DIR] [--data research.json]
 # Finds what people actually watch: searches YouTube for short videos per niche with yt-dlp (metadata only,
 # nothing is downloaded), then writes research.json and a dashboard.html. --data only rebuilds the dashboard.
-import argparse, html, json, shutil, statistics, subprocess, sys, datetime
+import argparse, html, json, re, shutil, statistics, subprocess, sys, datetime
 from pathlib import Path
 
 QUERIES = {
@@ -12,6 +12,11 @@ QUERIES = {
     'history': {'en': ['history story shorts', 'dark history facts shorts', 'history mystery shorts'],
                 'hinglish': ['history in hindi shorts', 'tareekh ki kahani shorts', 'itihas ki rahasya shorts']},
 }
+# a search also returns promos, vlogs and lessons: keep a video only if its title belongs to the niche
+TOPIC = {'horror': r'horror|scary|creepy|ghost|haunt|bhoot|churail|chudail|jinn|witch|demon|daravni|khauf|rules?\b',
+         'folk': r'folk|legend|myth|churail|chudail|jinn|lok ?kahani|creature|wendigo|pichal',
+         'history': r'histor|ancient|empire|king|queen|war\b|mughal|roman|egypt|itihas|tareekh|sultan|archaeolog|medieval'}
+SKIP = r'promo|serial|episode|vlog|nursery|kids|dangal|trailer|#song'
 # rough shape of a title, to see which hooks recur among the most viewed
 SHAPES = [('rule / warning', r"\b(never|don'?t|do not|rule|rules|mat|kabhi)\b"), ('question', r'\?|\b(why|how|what if|kya|kyun|kaise)\b'),
           ('true / real claim', r'\b(true|real|sach|sachi|asli|caught)\b'), ('a creature or legend', r'\b(ghost|churail|chudail|jinn|bhoot|demon|witch|legend|monster)\b'),
@@ -29,7 +34,8 @@ def collect(niches, langs, n):
             for q in QUERIES[niche][lang]:
                 for v in search(q, n):
                     d, views = v.get('duration'), v.get('view_count')
-                    if v.get('id') in seen or not views or not d or d > 90:
+                    title = v.get('title') or ''
+                    if v.get('id') in seen or not views or not d or d > 90 or not re.search(TOPIC[niche], title, re.I) or re.search(SKIP, title, re.I):
                         continue
                     seen.add(v['id'])
                     out.append({'niche': niche, 'lang': lang, 'title': v.get('title') or '', 'views': views, 'seconds': int(d),
@@ -38,7 +44,6 @@ def collect(niches, langs, n):
     return out
 
 def page(data):
-    import re
     e = html.escape
     vids, parts = data['videos'], []
     for niche in dict.fromkeys(v['niche'] for v in vids):
