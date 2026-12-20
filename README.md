@@ -66,6 +66,21 @@ export REEL_PY="$HOME/.reel-kit/venv/Scripts/python.exe"  # Windows (Git Bash)
 
 Already have Kokoro? Set `KOKORO_DIR` to the folder holding `kokoro-v1.0.onnx` and `voices-v1.0.bin`.
 
+## Better sound effects (optional)
+
+The skill synthesises its own sound. For smoother, more natural effects, add these before making a reel:
+
+**Earshot** ([repo](https://github.com/Leonxlnx/earshot), MIT): generates sound effects on your machine, no API key.
+
+```bash
+"$REEL_PY" -m pip install "earshot @ git+https://github.com/Leonxlnx/earshot@613c86743cc912c1dbbbf7a8c54ac472184b5b05"
+npx skills add Leonxlnx/earshot   # optional: its own agent skill
+```
+
+**Openverse** ([repo](https://github.com/wordpress/openverse)): nothing to install. The skill can search its public API for CC0 recordings.
+
+Details and licences: [references/sound.md](references/sound.md).
+
 ## Use
 
 In Claude Code:

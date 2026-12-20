@@ -14,7 +14,7 @@ Videos live in `$REEL_HOME/<slug>/` (default `~/reels`). Python is `$REEL_PY` (d
 
 ## 0. Read first
 `references/style.md` (the look), `references/script-formula.md` (the hook and the beats), `references/engine-api.md` (the code),
-`references/kokoro.md` (the voice), `references/critique.md` (the review). Look at the pictures in `docs/` (the target look) with your own eyes before designing anything.
+`references/kokoro.md` (the voice), `references/sound.md` (better effects: use Earshot if it is installed, otherwise the built-in synth; do not install it without asking), `references/critique.md` (the review). Look at the pictures in `docs/` (the target look) with your own eyes before designing anything.
 
 Before running any command below, resolve Python in that shell:
 ```bash
