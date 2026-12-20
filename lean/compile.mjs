@@ -28,7 +28,7 @@ reel.lines.forEach((l, i) => {
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 
 if (process.argv[2] === 'script') {
-  fs.writeFileSync('script.json', JSON.stringify({ lang: reel.lang || 'en', voice: reel.voice, speed: reel.speed || 1.1, lines: reel.lines.map(l => ({ text: l.text, tts: l.tts, gap: l.gap })) }, null, 1));
+  fs.writeFileSync('script.json', JSON.stringify({ lang: reel.lang || 'en', voice: reel.voice, speed: reel.speed || (reel.lang === 'hinglish' ? 1.35 : 1.3), lines: reel.lines.map(l => ({ text: l.text, tts: l.tts, gap: l.gap ?? 0.06 })) }, null, 1));
   process.exit(0);
 }
 const vl = JSON.parse(fs.readFileSync('audio/vo.lines.json', 'utf8'));

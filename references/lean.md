@@ -22,16 +22,32 @@ choice/question tool. Only if there is no such tool, show a numbered list. Ask b
 4. Each build prints CHECK PASSED or a short list, and makes `out/sheet.jpg` (one frame per shot). Look once; fix `reel.json` only if something is wrong; re-run `reel.sh`.
 5. Hand over `out/<slug>.mp4`.
 
-## Script rules
-- **Hook:** think of 5, use the best (curiosity, clear in 2 s, pictureable, payoff). The last line lands on the same picture as the first, so it loops.
-- About 140-160 words for 60 s. Short sentences. A **second hook near 25 s** ("but that is not the problem"), with `redflash` or `impact`.
-- Something changes every 1-1.5 s: 24-30 shots, so most lines have two. Put `impact`/`shake`/`silence`/`riser` on reveals.
-- Facts must be true; folk tales are told as tales.
+## Script style (the default for every reel)
+**Pace:** 210-225 words for 60 s, about 3.7 words a second. Hinglish at `"speed": 1.35` reads at that pace (measured); start English at 1.3 and check the length.
+Keep `gap` at 0.06, and 0.25 only before the big shock. **Sentences:** about 13 words, flowing with "and / so / then / but" (aur, toh, phir, lekin).
+Address the viewer as "you" (tum) throughout, about one time every 3 seconds.
+
+| Time (60 s) | Beat | What it does |
+|---|---|---|
+| 0-4 | Impossible rule + twist | "You can't X", then "but someone found something worse / stranger" |
+| 4-15 | Imagine (Socho) | Put the viewer in one scene full of things to draw: a room, a clock, a second person and what they are doing |
+| 14-17 | Someone speaks | An absurd instruction or promise, in quotes |
+| 17-21 | Your reaction | The viewer thinks it is great |
+| 22-32 | Small bad signs | "Then..." and three or four quick details, each worse |
+| 33-43 | You give in | A side character makes it look fine, and you relax. That character is the viewer's future |
+| 43-49 | Time jump + shock | "Then one Monday...": the side character is gone, shown by three pieces of evidence |
+| 49-57 | "You see..." | Only now the real reason. Never explain it earlier |
+| 57-60 | Closing line | Turns the opening idea into a punchline |
+
+Every phrase names something visible, so the picture changes with the words (30-38 shots in 60 s: give most lines two or three shots).
+
+- **Hook:** think of 5 openings in the shape above, use the best.
+- Put `impact` / `shake` / `silence` / `riser` on reveals. Facts must be true; folk tales are told as tales.
 
 ## reel.json
 ```json
-{ "title": "...", "lang": "hinglish", "voice": "hm_omega", "speed": 1.05,
-  "lines": [ { "text": "Roman caption words", "tts": "देवनागरी (Hinglish only)", "gap": 0.2,
+{ "title": "...", "lang": "hinglish", "voice": "hm_omega", "speed": 1.35,
+  "lines": [ { "text": "Roman caption words", "tts": "देवनागरी (Hinglish only)", "gap": 0.06,
     "shots": [ { "set": "city", "mode": "night", "cam": "wide", "mood": "calm", "on": "ali",
                  "actors": [ { "who": "ali", "expr": "happy", "do": ["walk"], "face": "halfright", "x": 0, "z": 0 } ],
                  "props": [ { "p": "sign", "text": "8 MIN", "s": 1, "x": 0, "z": 0 } ], "fx": ["shake"], "sfx": ["riser"], "atmos": "snow", "shaft": true },
