@@ -33,6 +33,10 @@ const normalProxy = map => new THREE.ShaderMaterial({
 export function makePuppet(data) {
   const { rig, img } = data;
   const tinted = [];
+  // characters imported from a line-up carry their own sizes
+  const geo = rig.geo || {};
+  const headW = geo.headW || HEAD_W, torsoW = geo.torsoW || TORSO_W, torsoH = geo.torsoH || TORSO_H;
+  const hipY = geo.hip || HIP_Y, neckY = geo.neck || NECK_Y;
   const texture = src => { const t = new THREE.CanvasTexture(src); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
   const card = (src, w, h) => {
     const map = texture(src);
@@ -49,16 +53,16 @@ export function makePuppet(data) {
   const size = (n, s) => [img[n].width * s, img[n].height * s];
 
   const group = new THREE.Group(), root = new THREE.Group(), body = new THREE.Group(); group.add(root); root.add(body);
-  body.position.y = HIP_Y;
+  body.position.y = hipY;
 
   // torso
   const torsoTex = Object.fromEntries(['front', 'three', 'side'].map(v => [v, texture(img['torso_' + v])]));
-  const torso = card(img.torso_front, TORSO_W, TORSO_H); torso.position.y = TORSO_H / 2 - 0.03; body.add(torso);
+  const torso = card(img.torso_front, torsoW, torsoH); torso.position.y = torsoH / 2 - 0.03; body.add(torso);
 
   // legs: hip -> knee -> shoe
   const HANDS = 0.15 / img.hand_relaxed.height;
   const leg = s => {
-    const hip = new THREE.Group(); hip.position.set(s * 0.13, HIP_Y + 0.04, -0.03); root.add(hip);
+    const hip = new THREE.Group(); hip.position.set(s * 0.13, hipY + 0.04, -0.03); root.add(hip);
     hip.add(stick(THIGH));
     const knee = new THREE.Group(); knee.position.y = -THIGH; hip.add(knee); knee.add(stick(SHIN));
     const ankle = new THREE.Group(); ankle.position.y = -SHIN; knee.add(ankle);
@@ -72,7 +76,7 @@ export function makePuppet(data) {
   // arms: shoulder -> elbow -> hand
   const handTex = Object.fromEntries(['relaxed', 'point', 'fist', 'open', 'hold'].map(n => [n, texture(img['hand_' + n])]));
   const arm = s => {
-    const sh = new THREE.Group(); sh.position.set(s * TORSO_W * 0.33, TORSO_H * 0.78, -0.02); body.add(sh); sh.add(stick(UPPER));
+    const sh = new THREE.Group(); sh.position.set(s * torsoW * 0.33, torsoH * 0.78, -0.02); body.add(sh); sh.add(stick(UPPER));
     const el = new THREE.Group(); el.position.y = -UPPER; sh.add(el); el.add(stick(FORE));
     const hand = new THREE.Group(); hand.position.y = -FORE; el.add(hand);
     const pic = card(img.hand_relaxed, ...size('hand_relaxed', HANDS)); pic.position.z = 0.01; hand.add(pic);
@@ -83,14 +87,14 @@ export function makePuppet(data) {
   const handR = new THREE.Group(); armR.hand.add(handR);
 
   // head: blank head drawing + a face painted on a canvas
-  const head = new THREE.Group(); head.position.y = NECK_Y - HIP_Y + 0.0; body.add(head);
+  const head = new THREE.Group(); head.position.y = neckY - hipY + 0.0; body.add(head);
   const headTex = {}, canvases = {};
   for (const v of ['front', 'three', 'side', 'back']) {
     const c = document.createElement('canvas'); c.width = img['head_' + v].width; c.height = img['head_' + v].height;
     canvases[v] = c; headTex[v] = texture(c);
   }
-  const headH = HEAD_W * img.head_front.height / img.head_front.width; // tall hair or a turban keeps its shape
-  const skull = card(canvases.front, HEAD_W, headH); skull.position.set(0, headH / 2 - 0.07, 0.04); head.add(skull);
+  const headH = geo.headH || headW * img.head_front.height / img.head_front.width; // tall hair or a turban keeps its shape
+  const skull = card(canvases.front, headW, headH); skull.position.set(0, headH / 2 - 0.07, 0.04); head.add(skull);
 
   let cur = 'neutral', mouthLv = 0, view = 'front', flip = false, shown = '';
   const EXPR = { neutral: 'neutral', happy: 'happy', grin: 'grin', smile_evil: 'smug', terrified: 'shocked', scared: 'scared', worried: 'sad', stern: 'angry', blank: 'neutral', sleep: 'happy', relieved: 'happy' };
@@ -101,9 +105,9 @@ export function makePuppet(data) {
     const c = canvases[view], g = c.getContext('2d');
     g.clearRect(0, 0, c.width, c.height); g.drawImage(img['head_' + view], 0, 0);
     if (view !== 'back') {
-      const hw = img.head_front.width, k = (0.446 * hw) / rig.browSep;   // face sheet -> head drawing
-      const sep = 0.446 * hw, browY = img.head_front.height - 0.415 * hw - 0.37 * sep; // measured up from the chin
-      const cx = c.width * { front: 0.5, three: 0.6, side: 0.74 }[view], sx = { front: 1, three: 0.86, side: 0.5 }[view];
+      const hw = img.head_front.width, sep = rig.face ? rig.face.sep : 0.446 * hw, k = sep / rig.browSep;   // face sheet -> head drawing
+      const browY = (rig.face ? rig.face.y : img.head_front.height - 0.415 * hw) - 0.37 * sep; // measured up from the chin
+      const cx = rig.face ? rig.face.x : c.width * { front: 0.5, three: 0.6, side: 0.74 }[view], sx = { front: 1, three: 0.86, side: 0.5 }[view];
       const e = EXPR[cur] || 'neutral';
       const draw = (n, off) => { if (img[n] && off) g.drawImage(img[n], cx + off[0] * k * sx, browY + off[1] * k, img[n].width * k * sx, img[n].height * k); };
       draw(e + '_eyes', rig.faces[e + '_eyes']);
@@ -122,11 +126,12 @@ export function makePuppet(data) {
     const yaw = Math.atan2(camPos[0] - group.position.x, camPos[2] - group.position.z);
     const rel = Math.atan2(Math.sin(facing - yaw), Math.cos(facing - yaw)), a = Math.abs(rel);
     view = a < 0.4 ? 'front' : a < 1.15 ? 'three' : a < 2.4 ? 'side' : 'back';
+    if (rig.frontOnly) view = 'front';
     flip = rel < 0 && view !== 'front' && view !== 'back';
     group.rotation.y = yaw;
-    skull.scale.x = (flip ? -1 : 1) * HEAD_W;
+    skull.scale.x = (flip ? -1 : 1) * headW;
     const tv = view === 'back' ? 'front' : view;
-    torso.userData.set(torsoTex[tv]); torso.scale.x = (flip ? -1 : 1) * TORSO_W * { front: 1, three: 0.94, side: 0.82 }[tv];
+    torso.userData.set(torsoTex[tv]); torso.scale.x = (flip ? -1 : 1) * torsoW * { front: 1, three: 0.94, side: 0.82 }[tv];
     paint();
   }
 
@@ -141,13 +146,13 @@ export function makePuppet(data) {
       L.hip.rotation.set(0, 0, walking ? (side ? dir * 0.45 * s : L.s * 0.09 * Math.max(0, s)) : L.s * 0.04);
       L.knee.rotation.set(0, 0, walking && side ? -dir * 0.7 * bend : 0);
       L.ankle.rotation.set(0, 0, -(L.hip.rotation.z + L.knee.rotation.z));
-      L.hip.position.set(L.s * 0.13, HIP_Y + 0.04, -0.03);
+      L.hip.position.set(L.s * 0.13, hipY + 0.04, -0.03);
     }
     const b = clamp01(p.bounce || 0), v = 2.1 * b * b - 1.1 * b, breath = Math.sin(t * 2.2);
     root.scale.set(1 - 0.08 * v, 1 + 0.14 * v, 1);
     root.position.y = (walking ? 0.03 * Math.abs(Math.sin(w)) : 0) + 0.1 * Math.max(0, v);
     body.rotation.z = (side ? -dir * lean : 0) + (walking ? 0.03 * Math.sin(w) : 0.012 * Math.sin(t * 0.9));
-    torso.scale.y = TORSO_H * (1 + 0.012 * breath);
+    torso.scale.y = torsoH * (1 + 0.012 * breath);
     for (const A of [armL, armR]) {
       A.shape('relaxed');
       const swing = walking ? (side ? dir * A.s * 0.5 : 0.18) * Math.sin(w) * A.s : 0;
@@ -167,7 +172,7 @@ export function makePuppet(data) {
     }
     if (g === 'point') armL.pic.rotation.z = -(armL.sh.rotation.z + armL.el.rotation.z) - Math.PI * 0 ;
     head.rotation.z = (p.headTilt || 0) + (g === 'shrug' ? 0.15 * k : 0) + 0.012 * Math.sin(t * 0.7);
-    head.position.y = NECK_Y - HIP_Y + 0.008 * breath - 0.06 * clamp01(p.lookDown || 0);
+    head.position.y = neckY - hipY + 0.008 * breath - 0.06 * clamp01(p.lookDown || 0);
     group.updateMatrixWorld(true);
     const q = new THREE.Quaternion();
     for (let o = armR.hand; o && o !== group; o = o.parent) q.premultiply(o.quaternion);

@@ -18,6 +18,11 @@ Save the images as `<skill>/characters/<name>/body.png`, `parts.png`, `faces.png
 `python <skill>/lean/character.py <skill>/characters/<name>`
 Look at the cut parts before rendering. If it reports missing parts, ask for that sheet again.
 
+## Importing several whole characters from one image
+If the image shows complete front-view characters in a grid on magenta (no separate parts):
+`python <skill>/lean/lineup.py <image> <skill>/characters name1 name2 ...` (names in reading order).
+They face the camera only, use `hero`'s faces and hands, and look softer in close-ups because each figure is small.
+
 ## Prompts for Gemini (one chat per character, in order)
 
 ### 1. Full body (body.png, keep as the reference)

@@ -1,0 +1,95 @@
+"""python lineup.py <sheet.png> <characters dir> name1 name2 ...   (names in reading order)
+Imports several whole front-view characters standing on magenta. Front view only: head, torso and shoes are cut out,
+the drawn face is cleared (expressions come from characters/hero), hands are hero's, limbs are drawn in code."""
+import sys, json, shutil
+from pathlib import Path
+import numpy as np
+from PIL import Image
+from scipy import ndimage as nd
+
+sheet, out, names = sys.argv[1], Path(sys.argv[2]), sys.argv[3:]
+UP = 3
+im0 = Image.open(sheet).convert('RGB'); im0 = im0.resize((im0.width * UP, im0.height * UP), Image.LANCZOS)
+a = np.asarray(im0).astype(float)
+m = np.clip((np.minimum(a[..., 0], a[..., 2]) - a[..., 1] - 60) / 150, 0, 1); alpha = 1 - m
+edge = (alpha > 0) & (alpha < 1); k = alpha[edge][:, None]
+a[edge] = np.clip((a[edge] - (1 - k) * np.array([255, 0, 255])) / np.maximum(k, .05), 0, 255)
+rgba = np.dstack([a, alpha * 255]).astype(np.uint8)
+
+lab, n = nd.label(nd.binary_dilation(alpha > .45, iterations=UP * 2))
+figs = [sl for i, sl in enumerate(nd.find_objects(lab), 1) if (sl[0].stop - sl[0].start) > 120 * UP]
+if len(figs) != len(names): sys.exit(f'lineup.py: found {len(figs)} characters but {len(names)} names')
+figs.sort(key=lambda s: (round(s[0].stop / (im0.height / 6)), s[1].start))   # rows by the feet, then left to right
+PX = 2.6 / max(s[0].stop - s[0].start - 4 * UP for s in figs)                 # one scale, so a child stays small
+hero = out / 'hero'
+disk = lambda r: (np.hypot(*np.mgrid[-r:r + 1, -r:r + 1]) <= r)
+
+def crop(img, mask):
+    ys, xs = np.where(mask)
+    c = img.copy(); c[~nd.binary_dilation(mask, iterations=2)] = 0
+    return Image.fromarray(c[ys.min():ys.max() + 1, xs.min():xs.max() + 1]), (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
+
+for name, sl in zip(names, figs):
+    fig = rgba[sl].copy(); solid = fig[..., 3] > 110
+    H = solid.shape[0]; bottom = np.where(solid.any(1))[0].max(); top = np.where(solid.any(1))[0].min(); total = bottom - top
+    thick = nd.binary_opening(solid, structure=disk(int(3.6 * UP)))           # thin arms and legs vanish
+    width = thick.sum(1)
+    lo, hi = int(top + .40 * total), int(top + .66 * total)
+    neck = lo + int(np.argmin(width[lo:hi]))
+    lum = fig[..., :3].astype(float).mean(2)
+
+    # ---- head, and where its eyes are
+    head_mask = solid.copy(); head_mask[neck + UP * 3:] = False
+    lb, _ = nd.label(head_mask); head_mask = lb == np.bincount(lb.ravel())[1:].argmax() + 1
+    head, (hx0, hy0, hx1, hy1) = crop(fig, head_mask)
+    head = np.array(head); hh, hw = head.shape[:2]
+    skin_zone = (head[..., 3] > 200) & (head[..., :3].astype(float).mean(2) > 95)
+    dark = (head[..., 3] > 110) & (head[..., :3].astype(float).mean(2) < 90)
+    yy, xx = np.mgrid[:hh, :hw]
+    face = ((xx - hw / 2) / (hw * .33)) ** 2 + ((yy - hh * .63) / (hh * .27)) ** 2 < 1
+    dl, dn = nd.label(dark)
+    eyes, remove = [], np.zeros_like(dark)
+    for i, s in enumerate(nd.find_objects(dl), 1):
+        ys, xs = s; cy, cx = (ys.start + ys.stop) / 2, (xs.start + xs.stop) / 2
+        bw, bh = xs.stop - xs.start, ys.stop - ys.start
+        if not face[int(cy), int(cx)] or bw > .24 * hw or bh > .2 * hh: continue   # hair, glasses, moustache stay
+        blob = dl == i
+        remove |= nd.binary_fill_holes(blob)
+        if .5 < bw / max(1, bh) < 1.8 and bw > .035 * hw and .42 < cy / hh < .8: eyes.append((cx, cy))
+    pairs = [(p, q) for p in eyes for q in eyes if q[0] - p[0] > .18 * hw and abs(p[1] - q[1]) < .05 * hh]
+    if pairs:
+        p, q = min(pairs, key=lambda pq: abs((pq[0][0] + pq[1][0]) / 2 - hw / 2) + pq[0][1] / 4)
+        ex, ey, sep = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, q[0] - p[0]
+    else:
+        ex, ey, sep = hw / 2, hh * .6, hw * .42
+    remove = nd.binary_dilation(remove, iterations=UP * 2) & (head[..., 3] > 200)
+    # fill each cleared spot with the skin around it
+    idx = nd.distance_transform_edt(~(skin_zone & ~nd.binary_dilation(remove, iterations=UP)), return_distances=False, return_indices=True)
+    filled = head[tuple(idx)]
+    soft = np.stack([nd.gaussian_filter(filled[..., c].astype(float), UP * 3) for c in range(3)], -1)
+    head[remove, :3] = soft[remove].astype(np.uint8)
+
+    d = out / name; d.mkdir(parents=True, exist_ok=True)
+    head_im = Image.fromarray(head)
+    for v in ('front', 'three', 'side', 'back'): head_im.save(d / f'head_{v}.png')
+
+    # ---- torso and shoes
+    low = thick.copy(); low[:neck - UP * 6] = False; low[int(bottom - .085 * total):] = False
+    lb, ln = nd.label(low)
+    torso_mask = lb == np.bincount(lb.ravel())[1:].argmax() + 1
+    torso, (tx0, ty0, tx1, ty1) = crop(fig, torso_mask)
+    for v in ('front', 'three', 'side'): torso.save(d / f'torso_{v}.png')
+    feet = solid.copy(); feet[:int(bottom - .06 * total)] = False
+    lb, ln = nd.label(feet)
+    shoes = sorted(np.argsort(np.bincount(lb.ravel())[1:])[::-1][:2] + 1, key=lambda i: np.where(lb == i)[1].mean())
+    for side, i in zip(('l', 'r'), shoes): crop(fig, lb == i)[0].save(d / f'shoe_{side}.png')
+
+    for f in hero.glob('*.png'):
+        if f.stem.startswith(('hand_', 'talk_')) or f.stem.endswith(('_eyes', '_mouth')): shutil.copy(f, d / f.name)
+    rig = json.loads((hero / 'rig.json').read_text())
+    rig['frontOnly'] = True
+    rig['face'] = {'x': round(float(ex), 1), 'y': round(float(ey), 1), 'sep': round(float(sep), 1)}
+    rig['geo'] = {'headW': round(hw * PX, 3), 'headH': round(hh * PX, 3), 'torsoW': round((tx1 - tx0) * PX, 3), 'torsoH': round((ty1 - ty0) * PX, 3),
+                  'hip': round(float(bottom - ty1) * PX, 3), 'neck': round(float(bottom - neck) * PX, 3)}
+    (d / 'rig.json').write_text(json.dumps(rig))
+    print(f"ok {name}: eyes {'found' if pairs else 'GUESSED'}, {rig['geo']}")

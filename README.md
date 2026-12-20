@@ -71,7 +71,8 @@ Before each reel the skill asks you to pick **built-in characters**, a **saved c
 
 A new character comes from a sheet you make with an image model such as Gemini: the prompts are in
 [`references/characters.md`](references/characters.md). The skill cuts the sheet into parts and animates it as a 2D puppet
-(walk, point, sit, talk, expressions). One character, `hero`, is included:
+(walk, point, sit, talk, expressions). Ten are included: `hero`, `boss`, `coworker`, `elder`, `woman`, `mother`, `child`, `police`, `scientist` and `stranger`.
+The nine besides `hero` face the camera only. Here is `hero`:
 
 <img src="characters/hero/body.png" alt="The included character, hero" width="240">
 
