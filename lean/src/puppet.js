@@ -105,7 +105,12 @@ export function makePuppet(data) {
     shown = key;
     const c = canvases[view], g = c.getContext('2d');
     g.clearRect(0, 0, c.width, c.height); g.drawImage(img['head_' + view], 0, 0);
-    if (view !== 'back') {
+    if (rig.keepFace) { // a likeness keeps its own face; only talking adds an open mouth over it
+      if (mouthLv) {
+        const t = img[`talk_${Math.min(mouthLv, 3)}`], m = rig.mouth, w = m.w * [0, 0.8, 0.95, 0.7][Math.min(mouthLv, 3)], h = w * t.height / t.width;
+        g.drawImage(t, m.x - w / 2, m.y - h * 0.4, w, h);
+      }
+    } else if (view !== 'back') {
       const hw = img.head_front.width, sep = rig.face ? rig.face.sep : 0.446 * hw, k = sep / rig.browSep;   // face sheet -> head drawing
       const browY = (rig.face ? rig.face.y : img.head_front.height - 0.415 * hw) - 0.37 * sep; // measured up from the chin
       const cx = rig.face ? rig.face.x : c.width * { front: 0.5, three: 0.6, side: 0.74 }[view], sx = { front: 1, three: 0.86, side: 0.5 }[view];

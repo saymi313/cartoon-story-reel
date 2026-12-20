@@ -95,3 +95,7 @@ Send the video with SendUserFile (display render). In a few lines:
 - anything approximate
 
 Write `NOTES.md` in the project folder: what was built, the voice and speed, the critique rounds and scores, and how to rebuild.
+
+## Football sub-skill
+
+For football topics (players, matches, transfers, coaches, presidents) also follow `references/football.md`.

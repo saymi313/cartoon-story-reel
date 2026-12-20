@@ -28,9 +28,10 @@ const BACK = {
   mountains(g, w, h, r) { sky(g, w, h, '#2860a8', '#c8e0f0'); for (let i = 0; i < 10; i++) { const x = i * 240, top = 260 + r() * 260; g.fillStyle = i % 2 ? '#4a6078' : '#607890'; g.beginPath(); g.moveTo(x - 260, h); g.lineTo(x, top); g.lineTo(x + 260, h); g.fill(); g.lineWidth = 6; g.strokeStyle = INK; g.stroke(); g.fillStyle = '#f4f8ff'; g.beginPath(); g.moveTo(x - 70, top + 100); g.lineTo(x, top); g.lineTo(x + 70, top + 100); g.fill(); } },
   sea(g, w, h, r) { sky(g, w, h, '#101850', '#6a70b0'); blob(g, w * 0.45, 260, 70, '#f4f0d0'); block(g, 0, 700, w, h - 700, '#1c3870'); g.strokeStyle = '#80a8e0'; g.lineWidth = 6; for (let i = 0; i < 160; i++) { const x = r() * w, y = 720 + r() * 280; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 25, y - 14, x + 50, y); g.stroke(); } },
   space(g, w, h, r) { sky(g, w, h, '#05041a', '#2a1458'); for (let i = 0; i < 700; i++) { g.fillStyle = '#fff'; g.fillRect(r() * w, r() * h, 3, 3); } blob(g, w * 0.3, 300, 120, '#e07848'); blob(g, w * 0.66, 520, 55, '#70b8d0'); },
+  stadium(g, w, h, r) { sky(g, w, h, '#0a1240', '#3050a0'); block(g, 0, 380, w, h - 380, '#283058'); const shirt = ['#e04048', '#f4f4f4', '#3a78d0', '#f4c430', '#50b070']; for (let y = 410; y < 730; y += 34) for (let x = (y % 68) / 2; x < w; x += 34) { g.fillStyle = shirt[r() * 5 | 0]; g.beginPath(); g.arc(x, y, 12, 0, 7); g.fill(); g.fillStyle = '#d8a070'; g.beginPath(); g.arc(x, y - 14, 8, 0, 7); g.fill(); } block(g, 0, 735, w, 70, '#10141c'); for (let x = 40; x < w; x += 320) block(g, x, 750, 220, 38, ['#e8e8f0', '#f4c430', '#40c0d0'][r() * 3 | 0]); for (let x = 300; x < w; x += 700) { block(g, x, 130, 22, 250, '#60687c'); block(g, x - 70, 90, 165, 75, '#384058'); for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) blob(g, x - 48 + i * 40, 110 + j * 34, 13, '#fffbe0'); } },
   graveyard(g, w, h, r) { sky(g, w, h, '#0c1038', '#584888'); blob(g, w * 0.55, 270, 80, '#f0ecd0'); for (let x = 0; x < w; x += 130 + r() * 90) { block(g, x, h - 200 - r() * 60, 70, 260, '#505878'); blob(g, x + 35, h - 200 - r() * 60, 35, '#505878'); } },
 };
-const FLOOR = { city: '#3a3a52', street: '#8a8078', office: '#70808a', classroom: '#a07850', palace: '#8a2838', fort: '#c08858', desert: '#d8a058', mountains: '#708858', sea: '#8a6038', space: '#585068', graveyard: '#3a4838' };
+const FLOOR = { city: '#3a3a52', street: '#8a8078', office: '#70808a', classroom: '#a07850', palace: '#8a2838', fort: '#c08858', desert: '#d8a058', mountains: '#708858', sea: '#8a6038', space: '#585068', graveyard: '#3a4838', stadium: '#3f8a40' };
 export const SETS = Object.keys(BACK);
 
 const place = (g, p, x, y, z) => {
@@ -48,13 +49,43 @@ export function buildSet(name) {
   const key = new THREE.PointLight('#ffe8c8', 11, 20, 1.4); key.position.set(2.5, 4.5, 4); g.add(key);
   const fill = new THREE.PointLight('#88a8ff', 6, 18, 1.4); fill.position.set(-4, 3, 1); g.add(fill);
   if (name === 'office' || name === 'classroom') for (const x of [-2.6, 2.6]) place(g, 'desk', x, 0, -1.6);
+  if (name === 'stadium') { // mown stripes and the halfway markings, flat on the grass
+    const flat = (geo, color, y, z) => { const m = add(g, geo, toonMat(color), 0, y, z); m.rotation.x = -Math.PI / 2; m.castShadow = false; };
+    for (let i = -5; i < 5; i += 2) flat(new THREE.PlaneGeometry(24, 1.4), '#4a9a48', 0.004, i * 1.4);
+    flat(new THREE.PlaneGeometry(24, 0.07), '#e8f4e8', 0.008, -1.6);
+    flat(new THREE.RingGeometry(2.0, 2.08, 64), '#e8f4e8', 0.009, -1.6);
+  }
   if (name === 'palace') for (const x of [-3.2, 3.2]) place(g, 'pillar', x, 0, -2);
   if (['desert', 'mountains', 'fort', 'graveyard'].includes(name)) for (const [x, z] of [[-3, -2], [3.4, -3], [-4, 1]]) place(g, 'rock', x, 0, z);
   return g;
 }
 
 // ---------- props. Origin on the ground (or the hand-held centre); `text` for signs ----------
+// crests and flags cut by logos.py into logos/; loaded before the first frame
+const logos = {};
+export async function loadLogos(keys) {
+  await Promise.all([...new Set(keys)].map(async k => {
+    const t = await new THREE.TextureLoader().loadAsync(`logos/${k}.png`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; logos[k] = t;
+  }));
+}
+// a flat picture; layer 1 + a cut-out normal proxy on layer 3, so the outline pass does not draw its rectangle
+function picture(g, map, w, x, y) {
+  const geo = new THREE.PlaneGeometry(w, w * map.image.height / map.image.width);
+  const m = add(g, geo, new THREE.MeshBasicMaterial({ map, alphaTest: 0.5, side: THREE.DoubleSide, fog: false, color: '#e8e8e8' }), x, y, 0);
+  g.name = 'char_logo'; m.name = 'charHead'; // the camera keeps it in frame like a head
+  m.receiveShadow = false; m.layers.set(1);
+  const p = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: { map: { value: map } }, side: THREE.DoubleSide,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: 'uniform sampler2D map; varying vec2 vUv; void main(){ if (texture2D(map, vUv).a < 0.5) discard; gl_FragColor = vec4(0.5, 0.5, 1., 1.); }' }));
+  p.layers.set(3); m.add(p);
+}
+
 const PROP = {
+  crest(g, text) { const t = logos['crest-' + text], w = 1.25 * Math.min(1, t.image.width / t.image.height); picture(g, t, w, 0, 1.45); },
+  flag(g, text) { picture(g, logos['flag-' + text], 1.3, 0.65, 1.85); cyl(g, 0.04, 0.04, 2.3, '#c8ccd8', -0.02, 1.15, 0); },
+  football(g) { const b = ball(g, 0.24, '#f4f4f4', 0, 0.24, 0); const t = (1 + Math.sqrt(5)) / 2; for (const [x, y, z] of [[0, 1, t], [0, -1, t], [0, 1, -t], [0, -1, -t], [1, t, 0], [-1, t, 0], [1, -t, 0], [-1, -t, 0], [t, 0, 1], [t, 0, -1], [-t, 0, 1], [-t, 0, -1]]) { const v = new THREE.Vector3(x, y, z).normalize().multiplyScalar(0.205); ball(b, 0.06, '#20202c', v.x, v.y, v.z); } },
+  trophy(g) { cyl(g, 0.22, 0.26, 0.2, '#2f6a40', 0, 0.1, 0); cyl(g, 0.07, 0.14, 0.45, '#f4c430', 0, 0.42, 0); cyl(g, 0.3, 0.1, 0.4, '#f4c430', 0, 0.84, 0); ball(g, 0.2, '#f4c430', 0, 1.15, 0); },
+  goal(g) { for (const x of [-1.3, 1.3]) box(g, 0.1, 1.9, 0.1, '#f4f4f4', x, 0.95, 0); box(g, 2.7, 0.1, 0.1, '#f4f4f4', 0, 1.9, 0); for (let x = -1.05; x < 1.3; x += 0.3) box(g, 0.02, 1.9, 0.02, '#c8d0e0', x, 0.95, -0.6); for (let y = 0.2; y < 1.9; y += 0.3) box(g, 2.6, 0.02, 0.02, '#c8d0e0', 0, y, -0.6); },
   sign(g, text = '?') {
     const t = canvasTex(1024, 512, (c, w, h) => { c.fillStyle = '#fff4d8'; c.fillRect(0, 0, w, h); c.lineWidth = 26; c.strokeStyle = INK; c.strokeRect(0, 0, w, h); c.fillStyle = INK; c.textAlign = 'center'; c.textBaseline = 'middle'; let s = 300; do { c.font = `900 ${s}px M, sans-serif`; s -= 10; } while (c.measureText(text).width > w - 90); c.fillText(text, w / 2, h / 2 + 10); });
     add(g, new THREE.PlaneGeometry(2.2, 1.1), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, fog: false, color: '#d8d0c0' }), 0, 1.9, 0);

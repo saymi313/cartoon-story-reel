@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { TIMELINE } from './timeline.js';
 import { makeChar } from './toon.js';
-import { buildSet, makeProp, makeAtmos, makeShaft } from './sets.js';
+import { buildSet, makeProp, loadLogos, makeAtmos, makeShaft } from './sets.js';
 import { layout, propSize } from './layout.js';
 import { loadPuppet, makePuppet } from './puppet.js';
 
@@ -10,6 +10,7 @@ import { loadPuppet, makePuppet } from './puppet.js';
 const CAST = TIMELINE.cast || {};
 const sheets = {};
 await Promise.all([...new Set(Object.values(CAST))].map(async n => { sheets[n] = await loadPuppet(n); }));
+await loadLogos(TIMELINE.shots.flatMap(s => (s.props || []).filter(q => q.p === 'crest' || q.p === 'flag').map(q => `${q.p}-${q.text}`)));
 
 const lerp = (a, b, k) => a + (b - a) * k;
 const ss = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };

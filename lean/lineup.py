@@ -7,7 +7,16 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 
-sheet, out, names = sys.argv[1], Path(sys.argv[2]), sys.argv[3:]
+args = sys.argv[1:]
+# --keepface N: keep the drawn face (likenesses); N = height of the mouth above the feet, in sheet pixels
+keep = 0
+if '--keepface' in args:
+    i = args.index('--keepface'); keep = float(args[i + 1]); del args[i:i + 2]
+# --sleeves N: the outfits have thick jacket sleeves (about 2N sheet pixels wide) that must come off the body
+arm = 0
+if '--sleeves' in args:
+    i = args.index('--sleeves'); arm = int(args[i + 1]); del args[i:i + 2]
+sheet, out, names = args[0], Path(args[1]), args[2:]
 UP = 3
 im0 = Image.open(sheet).convert('RGB'); im0 = im0.resize((im0.width * UP, im0.height * UP), Image.LANCZOS)
 a = np.asarray(im0).astype(float)
@@ -77,7 +86,7 @@ for name, sl in zip(names, figs):
     idx = nd.distance_transform_edt(~(skin_zone & ~nd.binary_dilation(remove, iterations=UP)), return_distances=False, return_indices=True)
     filled = head[tuple(idx)]
     soft = np.stack([nd.gaussian_filter(filled[..., c].astype(float), UP * 3) for c in range(3)], -1)
-    head[remove, :3] = soft[remove].astype(np.uint8)
+    if not keep: head[remove, :3] = soft[remove].astype(np.uint8)
 
     d = out / name; d.mkdir(parents=True, exist_ok=True)
     head_im = Image.fromarray(head)
@@ -85,8 +94,8 @@ for name, sl in zip(names, figs):
 
     # ---- torso and shoes
     low = thick.copy(); low[:neck - UP * 6] = False; low[int(bottom - .085 * total):] = False
-    slim = nd.binary_opening(low, structure=disk(8 * UP))                     # sleeves go too, the body stays
-    low = low & nd.binary_dilation(slim, structure=disk(3 * UP))
+    slim = nd.binary_opening(low, structure=disk((arm or 8) * UP))             # sleeves go too, the body stays
+    low = low & nd.binary_dilation(slim, structure=disk((5 if arm else 3) * UP))
     lb, ln = nd.label(low)
     torso_mask = lb == np.bincount(lb.ravel())[1:].argmax() + 1
     torso, (tx0, ty0, tx1, ty1) = crop(fig, torso_mask)
@@ -103,5 +112,9 @@ for name, sl in zip(names, figs):
     rig['face'] = {'x': round(float(ex), 1), 'y': round(float(ey), 1), 'sep': round(float(sep), 1)}
     rig['geo'] = {'headW': round(hw * PX, 3), 'headH': round(hh * PX, 3), 'torsoW': round((tx1 - tx0) * PX, 3), 'torsoH': round((ty1 - ty0) * PX, 3),
                   'hip': round(float(bottom - ty1) * PX, 3), 'neck': round(float(bottom - neck) * PX, 3)}
+    if keep:
+        cols = np.where(solid[int(bottom - .06 * total):].any(0))[0]
+        rig['keepFace'] = True
+        rig['mouth'] = {'x': round(float((cols.min() + cols.max()) / 2 - hx0), 1), 'y': round(float(bottom - keep * UP - hy0), 1), 'w': 36 * UP}
     (d / 'rig.json').write_text(json.dumps(rig))
     print(f"ok {name}: eyes {'found' if pairs else 'GUESSED'}, {rig['geo']}")

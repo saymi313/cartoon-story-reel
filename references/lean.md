@@ -68,6 +68,8 @@ Set `mode` on the shot where the time changes. If you leave it out, the compiler
 ## Characters in reel.json
 `"cast": { "ali": "hero", "elder": "boss" }` draws those roles with library characters (`references/characters.md`).
 
+Football topics: also read [football.md](football.md) (real players, coaches and presidents, stadium set, fact rules).
+
 ## reel.json
 ```json
 { "title": "...", "lang": "hinglish", "voice": "hm_omega", "speed": 1.3,
@@ -82,14 +84,14 @@ English: `"lang": "en"`, a voice such as `am_onyx`, no `tts`.
 
 | Field | Values |
 |---|---|
-| set | village, tree (peepal), room (night house), city, street, office, classroom, palace, fort, desert, mountains, sea, space, graveyard |
+| set | village, tree (peepal), room (night house), city, street, office, classroom, palace, fort, desert, mountains, sea, space, graveyard, stadium |
 | mode | night, day, red, warm (room) |
 | cam | close, medium, wide, low, high, feet, side, orbit, push, over, prop. `on` = the actor or prop it frames |
 | who | ali (young man), elder, churail, ammi (mother), villagerA, villagerB |
 | expr | neutral happy stern scared terrified grin worried blank sleep smile_evil relieved |
 | do | walk run talk point beckon hands_mouth shrug knock react armsUp lookDown lantern turn sit leanin backfeet (use with cam feet/side and face right); `hold`: any small prop |
 | face | cam right left away halfright halfleft |
-| props | sign (with text) chest coins crown globe book desk phone clock (text "11:45") pillar rock grave crate tree map car house building lift door bed button box bulb sun moon money chair |
+| props | sign (with text) chest coins crown globe book desk phone clock (text "11:45") pillar rock grave crate tree map car house building lift door bed button box bulb sun moon money chair football trophy goal crest flag (football.md) |
 | fx / sfx | impact shake flash redflash / riser silence knock door heartbeat stab |
 | mood (music) | calm tension chase sad wonder dread triumph |
 | atmos | dust fireflies rain snow embers |

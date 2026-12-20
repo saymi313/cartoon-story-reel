@@ -66,6 +66,13 @@ You don't have to type these. They are built in.
 **Output**
 - Each reel is saved in `~/reels/<name>/out/`. The skill does not upload or publish your videos.
 
+## Football reels
+
+A football sub-skill ([references/football.md](references/football.md)) with 45 player, coach and president caricatures,
+36 club and national crests, 18 flags, a stadium set, and fact-checking rules. Try:
+
+> Use the cartoon-story-reel skill: make a reel on why Messi left Barcelona for PSG.
+
 ## Your own characters
 
 Before each reel the skill asks you to pick **built-in characters**, a **saved character**, or a **new one**.
@@ -217,4 +224,7 @@ Built on [three.js](https://threejs.org), [kokoro-onnx](https://github.com/thewh
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) for the code.
+
+Club and federation crests in `logos/` are trademarks of their owners, and the `characters/fb-*` drawings depict real people.
+The MIT licence grants no rights to those marks or likenesses. This project is not affiliated with or endorsed by any of them.

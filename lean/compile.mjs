@@ -2,20 +2,23 @@
 // reel.json + audio/*.json -> src/timeline.*  : node compile.mjs timeline
 import fs from 'node:fs';
 const reel = JSON.parse(fs.readFileSync('reel.json', 'utf8'));
-const SETS = 'village tree room city street office classroom palace fort desert mountains sea space graveyard'.split(' ');
+const SETS = 'village tree room city street office classroom palace fort desert mountains sea space graveyard stadium'.split(' ');
 const CAMS = 'close medium wide low high feet side orbit push over prop'.split(' ');
 const WHO = 'ali elder churail villagerA villagerB ammi'.split(' ');
 const EXPR = 'neutral happy stern scared terrified grin worried blank sleep smile_evil relieved'.split(' ');
 const DO = 'walk run talk point beckon hands_mouth shrug knock react armsUp lookDown lantern turn backfeet sit leanin'.split(' ');
-const PROPS = 'sign chest coins crown globe book desk phone clock pillar rock grave crate tree map car house building lift door bed button box bulb sun moon money chair'.split(' ');
+const PROPS = 'sign chest coins crown globe book desk phone clock pillar rock grave crate tree map car house building lift door bed button box bulb sun moon money chair football trophy goal crest flag'.split(' ');
 const MOVES = 'fly fall rise left right enter tip spin shake pop vanish grow open'.split(' ');
 const MODES = 'night day red warm'.split(' ');
 const ATMOS = 'dust fireflies rain snow embers'.split(' ');
 const MOODS = 'calm tension chase sad wonder dread triumph'.split(' ');
 const errs = [];
 // "cast": which built-in roles are drawn with the user's own characters (characters/<name>/, made by character.py)
+// a character folder name may be used directly as "who" (any number of them)
+for (const l of reel.lines || []) for (const s of l.shots || []) for (const a of s.actors || [])
+  if (!WHO.includes(a.who) && fs.existsSync(`characters/${a.who}/rig.json`)) (reel.cast ||= {})[a.who] = a.who;
 for (const [role, name] of Object.entries(reel.cast || {})) {
-  if (!WHO.includes(role)) errs.push(`cast: "${role}" is not one of ${WHO.join(' ')}`);
+  if (!WHO.includes(role) && role !== name) errs.push(`cast: "${role}" is not one of ${WHO.join(' ')}`);
   if (!fs.existsSync(`characters/${name}/rig.json`)) errs.push(`cast: no character "${name}" (ready: ${fs.existsSync('characters') ? fs.readdirSync('characters').join(' ') : 'none'})`);
 }
 const chk = (v, list, where) => { if (v !== undefined && !list.includes(v)) errs.push(`${where}: "${v}" is not one of ${list.join(' ')}`); };
@@ -25,8 +28,8 @@ reel.lines.forEach((l, i) => {
   (l.shots || []).forEach((s, j) => {
     const at = `line ${i + 1} shot ${j + 1}`;
     chk(s.set, SETS, at); chk(s.cam, CAMS, at); chk(s.mode, MODES, at); chk(s.atmos, ATMOS, at); chk(s.mood, MOODS, at);
-    (s.actors || []).forEach(a => { chk(a.who, WHO, at); chk(a.expr, EXPR, at); (a.do || []).forEach(d => chk(d, DO, at)); chk(a.move, MOVES, at); chk(a.hold, PROPS, at); });
-    (s.props || []).forEach(p => { chk(p.p, PROPS, at); chk(p.move, MOVES, at); });
+    (s.actors || []).forEach(a => { chk(a.who, [...WHO, ...Object.keys(reel.cast || {})], at); chk(a.expr, EXPR, at); (a.do || []).forEach(d => chk(d, DO, at)); chk(a.move, MOVES, at); chk(a.hold, PROPS, at); });
+    (s.props || []).forEach(p => { chk(p.p, PROPS, at); if ((p.p === 'crest' || p.p === 'flag') && !fs.existsSync(`logos/${p.p}-${p.text}.png`)) errs.push(`${at}: no logos/${p.p}-${p.text}.png`); chk(p.move, MOVES, at); });
     if (j > 0 && !s.w) errs.push(`${at}: needs "w" (the word it cuts on)`);
     if (j > 0 && s.w && !l.text.toLowerCase().includes(s.w.toLowerCase())) errs.push(`${at}: word "${s.w}" is not in the line`);
   });
