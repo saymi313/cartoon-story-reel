@@ -21,6 +21,50 @@ so no new code is written per topic and far fewer tokens are used. Before it sta
 
 ![lean mode contact sheet](docs/lean_sheet.jpg)
 
+## What to type
+
+Start a new chat in Claude Code or Antigravity, then use any of these:
+
+```text
+Use the cartoon-story-reel skill: suggest 5 topics, then make the ones I pick.
+```
+```text
+Use the cartoon-story-reel skill: make a 1 minute horror reel on Pichal Peri.
+```
+```text
+Use the cartoon-story-reel skill: make reels on the Bermuda Triangle, the Titanic and black holes, one after another.
+```
+```text
+Use the cartoon-story-reel skill in full mode: custom sets and the critique agent, topic: the lost city of Mohenjo-daro.
+```
+
+## Rules the skill follows
+
+You don't have to type these. They are built in.
+
+**Before it starts**
+- With no topic, it suggests 5 (horror and folk, history and mystery, facts and what-ifs, motivation) and you pick.
+- You **select the language** (English or Hinglish) and the **narrator** (Male 1, Male 2, Female 1, Female 2) from a list, once per batch.
+- **Day or night** is decided from the script, never asked.
+
+**Script**
+- 210-225 words for 60 seconds, sentences of about 13 words joined with "and, so, then, but", speaking to "you".
+- Order: an impossible rule with a twist, "imagine...", someone speaks, your reaction, small bad signs, you give in, a time jump and shock,
+  then "you see..." with the real reason, and a closing line that turns the opening around.
+- 5 hooks are considered and the best one is used. The real reason is held back until about second 50.
+- Facts must be true; folk tales are told as tales.
+
+**Picture and sound**
+- Something happens in every sentence: a lift opens, a car flies, a man sits down. Shots that stay still are flagged.
+- 30-38 shots a minute, 1-2 word captions on the spoken words, music that follows the mood, effects on reveals.
+
+**Modes**
+- **Lean (default):** one `reel.json` per reel, ready-made sets and characters, automatic checks and one contact sheet. Uses the fewest tokens.
+- **Full (only if you ask):** new sets and characters for the topic plus a critique agent. Better looking, far more tokens.
+
+**Output**
+- Each reel is saved in `~/reels/<name>/out/`. The skill does not upload or publish your videos.
+
 ## What it does
 
 - Writes the script with a hook, escalation, twist and looping ending, in **English or Hinglish**
