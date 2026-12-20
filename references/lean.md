@@ -55,6 +55,11 @@ Give most shots a `move` on a prop or actor, or an action in `do`, timed to its 
 ```
 `move`: fly fall rise left right enter tip spin shake pop vanish grow open (open: lift, door, box lid, button press, bulb off).
 
+## Day or night: decide it yourself from the script, never ask
+Follow the story's clock: night for "raat / midnight / andhera", day for "subah / dopahar / dhoop", and keep it until the story moves on
+(a time jump like "agli subah" changes it). With no time mentioned: horror and mystery are night, facts, history and motivation are day.
+Set `mode` on the shot where the time changes. If you leave it out, the compiler reads the line for the same words.
+
 ## reel.json
 ```json
 { "title": "...", "lang": "hinglish", "voice": "hm_omega", "speed": 1.3,

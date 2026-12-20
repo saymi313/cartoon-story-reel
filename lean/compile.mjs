@@ -34,8 +34,13 @@ if (process.argv[2] === 'script') {
 }
 const vl = JSON.parse(fs.readFileSync('audio/vo.lines.json', 'utf8'));
 const vw = JSON.parse(fs.readFileSync('audio/vo.words.json', 'utf8'));
+// day or night comes from the script when the reel file does not say; night words win ("din mein raat")
+const NIGHT = /\b(raat|night|midnight|tonight|andhera|andhere|andheri|chaand|moonlight|shaam|evening|dark|darkness)\b/i;
+const DAY = /\b(subah|dopahar|dhoop|morning|noon|afternoon|sunrise|sunlight|sunny|daytime|din mein|din ke)\b/i;
+const timeOf = text => (NIGHT.test(text) ? 'night' : DAY.test(text) ? 'day' : null);
+const spooky = reel.lines.some(l => NIGHT.test(l.text) || (l.shots || []).some(s => ['dread', 'tension'].includes(s.mood)));
 const captions = [], shots = [], flashes = [];
-let prev = { set: 'village', mode: 'night', cam: 'medium', mood: 'calm' };
+let prev = { set: 'village', mode: spooky ? 'night' : 'day', cam: 'medium', mood: 'calm' };
 reel.lines.forEach((l, i) => {
   const { t0, t1 } = vl[i];
   const heard = vw.filter(w => w.s >= t0 - 0.08 && w.s < t1);
@@ -51,7 +56,7 @@ reel.lines.forEach((l, i) => {
   l.shots.forEach((s, j) => {
     const wi = s.w ? words.findIndex(w => w.toLowerCase().includes(s.w.toLowerCase().split(' ')[0])) : 0;
     const start = shots.length ? times[Math.max(0, wi)] : 0;
-    const sh = { ...s, set: s.set || prev.set, mode: s.mode || prev.mode, cam: s.cam || prev.cam, mood: s.mood || prev.mood,
+    const sh = { ...s, set: s.set || prev.set, mode: s.mode || timeOf(l.text) || prev.mode, cam: s.cam || prev.cam, mood: s.mood || prev.mood,
       actors: s.actors || [], name: `s${String(shots.length + 1).padStart(2, '0')}`, t0: +start.toFixed(3) };
     // an event happens on its word: {"move": "fly", "w": "ud"}
     const at = e => { const k = e.w ? words.findIndex(w => w.toLowerCase().includes(e.w.toLowerCase())) : -1; return e.move && k >= 0 ? { ...e, at: +times[k].toFixed(3) } : e; };
