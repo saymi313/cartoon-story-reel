@@ -1,4 +1,4 @@
-{
+{ "headline": "WATCH TILL THE END", "long": true,
  "title": "Agar Suraj gayab ho jaye",
  "lang": "hinglish",
  "voice": "hm_omega",
@@ -10,7 +10,7 @@
    "shots": [
     {
      "set": "space",
-     "cam": "prop",
+     "cam": "close",
      "on": "globe",
      "mode": "night",
      "mood": "tension",

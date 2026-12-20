@@ -56,10 +56,9 @@ line, and never invent a quote or a private scandal. Rumours are called rumours.
 time someone appears, so a weak likeness cannot confuse the viewer.
 
 ## Script shape
-Hook with the biggest number or reversal in the first line, then year by year cause and effect, ending on a twist
-or a question for the comments. At most 3 things in a shot, so show a duel as two players and the ball.
-Only heads, crests and flags are kept inside the frame, so use `wide` when a ball or trophy must be seen.
-On `close` a big head sits behind the caption, so use `medium` when the face must read clearly.
+Use **The Trial** for a controversy, rumour or debate and **Impossible Fact** for everything else (both in [lean.md](lean.md)):
+25-35 s, a `headline` of 6 words or fewer, a close-up of the player on line 1, one number or name per line, and a closing
+question that loops back to the first line. Do not tell a career year by year. A what-if is labelled as one.
 
 ## Adding expressions
 `python lean/faces.py <sheet.png> characters fb-name1 fb-name2 ...`: one player per row, columns neutral, happy,
@@ -69,3 +68,6 @@ angry, shocked, crying. The player needs a body first (lineup.py, or copy a fold
 `python lean/lineup.py <sheet.png> characters --keepface 148 fb-name1 ... fb-name9` (names in reading order).
 148 is the mouth height above the feet in sheet pixels on a 1024 px 3x3 sheet; add `--sleeves 14` for suits and
 jackets. Paint over any name labels with magenta first.
+At most 3 things in a shot, so show a duel as two players and the ball.
+Only heads, crests and flags are kept inside the frame, so use `wide` when a ball or trophy must be seen.
+`close` keeps the whole face above the caption; use it to open the reel and on reactions.

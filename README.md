@@ -13,6 +13,10 @@ No video-generation model, no stock footage and no paid API for the video or voi
 **Contents:** [What is in the skill](#what-is-in-the-skill) · [Install](#install) · [Prompts](#prompts-to-copy) ·
 [How a reel is made](#how-a-reel-is-made) · [Football](#football-mode) · [Your own art](#your-own-characters-and-art) · [FAQ](#faq)
 
+## Built to keep people watching
+
+Reels default to 25-35 seconds with a headline on the first frame, a close-up face to open on and a picture change every 1.5-2 seconds. Scripts follow **The Trial** (accusation, evidence, facts, your verdict), **Impossible Fact**, or a horror shape that loops. See [references/lean.md](references/lean.md).
+
 ## What is in the skill
 
 One skill, three ways of working:

@@ -1,7 +1,7 @@
-{ "title": "Spacing stress test", "lang": "hinglish", "voice": "hm_omega",
+{ "headline": "WATCH TILL THE END", "long": true, "title": "Spacing stress test", "lang": "hinglish", "voice": "hm_omega",
 "lines": [
  { "text": "Ek gaari, ek ghar aur do aadmi aik hi jagah par.", "tts": "एक गाड़ी, एक घर और दो आदमी एक ही जगह पर।", "shots": [
-   { "set": "street", "cam": "wide", "on": "ali", "actors": [{ "who": "ali" }, { "who": "elder" }], "props": [{ "p": "car" }, { "p": "house" }] },
+   { "set": "street", "cam": "close", "on": "ali", "actors": [{ "who": "ali" }, { "who": "elder" }], "props": [{ "p": "car" }, { "p": "house" }] },
    { "w": "do", "cam": "medium", "on": "car", "actors": [{ "who": "ali", "do": ["walk"], "face": "right" }], "props": [{ "p": "car" }] } ] },
  { "text": "Daftar mein kursi, mez aur dabba sab saath saath.", "tts": "दफ़्तर में कुर्सी, मेज़ और डब्बा सब साथ साथ।", "shots": [
    { "set": "office", "cam": "medium", "on": "ali", "actors": [{ "who": "ali", "do": ["sit"], "hold": "globe" }, { "who": "villagerB", "x": 0.2 }], "props": [{ "p": "chair" }, { "p": "box" }, { "p": "desk" }] },

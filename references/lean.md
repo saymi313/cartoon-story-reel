@@ -34,26 +34,37 @@ or another agent use its choice/question tool. Only if there is no such tool, sh
 5. Hand over `out/<slug>.mp4`.
 
 ## Script style (the default for every reel)
-**Pace:** 210-225 words for 60 s, about 3.7 words a second. Hinglish at `"speed": 1.3` is about that pace (measured 3.0 words a second at 1.2 and 3.7 at 1.35); start English at 1.3 and check the length.
-Keep `gap` at 0.06, and 0.25 only before the big shock. **Sentences:** about 13 words, flowing with "and / so / then / but" (aur, toh, phir, lekin).
-Address the viewer as "you" (tum) throughout, about one time every 3 seconds.
+Built to keep people watching: **25-35 seconds, 75-105 words, about 3 words a second** (`"speed"`: English 1.15, Hinglish 1.2, the defaults).
+Put `"gap": 0.25` after the first line and before the twist, 0.06 elsewhere. Short sentences, 10 words or fewer. Talk to the viewer as "you".
 
-| Time (60 s) | Beat | What it does |
+Every reel has a `"headline"`: the conflict in 6 words or fewer, on screen from frame one. Line 1 opens on a close-up face.
+The first line is under 12 words and already the conflict: no greeting, no scene setting, no "today we".
+
+**The Trial** (the default: any controversy, rumour, debate, mystery or "did this really happen")
+| Time | Beat | Example |
 |---|---|---|
-| 0-4 | Impossible rule + twist | "You can't X", then "but someone found something worse / stranger" |
-| 4-15 | Imagine (Socho) | Put the viewer in one scene full of things to draw: a room, a clock, a second person and what they are doing |
-| 14-17 | Someone speaks | An absurd instruction or promise, in quotes |
-| 17-21 | Your reaction | The viewer thinks it is great |
-| 22-32 | Small bad signs | "Then..." and three or four quick details, each worse |
-| 33-43 | You give in | A side character makes it look fine, and you relax. That character is the viewer's future |
-| 43-49 | Time jump + shock | "Then one Monday...": the side character is gone, shown by three pieces of evidence |
-| 49-57 | "You see..." | Only now the real reason. Never explain it earlier |
-| 57-60 | Closing line | Turns the opening idea into a punchline |
+| 0-3 | The accusation, as a question | "Did FIFA order Argentina to lose?" |
+| 3-18 | Three pieces of "evidence", each stronger, one picture each | the banner, the case, the voice note |
+| 18-27 | What the facts actually say (the turn) | "Fact-checkers found no order at all." |
+| 27-33 | The viewer's verdict, echoing line 1 so it loops | "So why did millions believe it?" |
 
-Every phrase names something visible, so the picture changes with the words (30-38 shots in 60 s: give most lines two or three shots).
+**Impossible Fact** (no controversy: a player, club or history story)
+| Time | Beat | Example |
+|---|---|---|
+| 0-3 | A fact that sounds impossible | "Messi took a 50% pay cut. Barça still couldn't keep him." |
+| 3-18 | Why, in three steps with one number each | the debt, the wages, the salary cap |
+| 18-25 | The twist | "He left in tears, for free." |
+| 25-30 | A question that loops to line 1 | "Would you have played for nothing?" |
 
-- **Hook:** think of 5 openings in the shape above, use the best.
-- Put `impact` / `shake` / `silence` / `riser` on reveals. Facts must be true; folk tales are told as tales.
+**Horror or folk tale:** danger already happening (0-3) → one rule you must not break (3-8) → three signs, each worse (8-24) →
+you break it for a believable reason (24-30) → a twist that changes what line 1 meant, unexplained, looping into line 1 (30-36).
+
+A claim in a question must be answered honestly inside the reel. Facts must be true; folk tales are told as tales.
+Every phrase names something visible, and the picture changes every 1.5-2 seconds (14-20 shots).
+
+- **Hook:** think of 5 first lines, use the one a stranger would stop for.
+- Put `impact` / `shake` / `silence` / `riser` on reveals.
+- Over 40 s fails the build. Set `"long": true` only when the user asks for a longer reel.
 
 ## Every shot needs something to happen (this matters most)
 The reference never just shows a character standing. When the line says it, **show it**: the lift opens, the car flies, the box pops, the man sits.
@@ -78,7 +89,7 @@ Football topics: also read [football.md](football.md) (real players, coaches and
 
 ## reel.json
 ```json
-{ "title": "...", "lang": "hinglish", "voice": "hm_omega", "speed": 1.3,
+{ "title": "...", "headline": "UP TO 6 WORDS", "lang": "hinglish", "voice": "hm_omega", "speed": 1.2,
   "lines": [ { "text": "Roman caption words", "tts": "देवनागरी (Hinglish only)", "gap": 0.06,
     "shots": [ { "set": "city", "mode": "night", "cam": "wide", "mood": "calm", "on": "ali",
                  "actors": [ { "who": "ali", "expr": "happy", "do": ["walk"], "face": "halfright", "x": 0, "z": 0 } ],

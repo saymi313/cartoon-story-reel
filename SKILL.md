@@ -37,8 +37,10 @@ KIT="${REEL_KIT:-$HOME/.reel-kit}"; REEL_PY="${REEL_PY:-$KIT/venv/bin/python}"; 
 - If `${REEL_KIT:-~/.reel-kit}/kokoro/kokoro-v1.0.onnx` is missing and `KOKORO_DIR` is not set, Kokoro is not installed: tell the user it is a one-time download of about 340 MB, then run `bash <skill>/setup.sh`. If it is already there, do not install it again.
 
 ## 2. Script (`SCRIPT.md` + `script.json`)
-- Follow `references/script-formula.md`: paradox hook → "imagine/socho" → concrete lists → false comfort → small wrong signs → twist on a time marker →
-  "you see" explanation → looping punchline. About 150–170 words for 60 s.
+- Follow "Script style" in `references/lean.md` (The Trial, Impossible Fact or the horror shape): 25-35 s, about 3 words a second,
+  a headline of 6 words or fewer on frame one, a close-up face on line 1, a picture change every 1.5-2 s. It replaces the older
+  60 s formula in `references/script-formula.md`, which is only for a longer reel the user asks for.
+- **Hook lab first:** 5 first lines, use the strongest.
 - Facts must be true: for real-world topics, search and keep `FACTS.md`. Tell folk tales as tales.
 - Write `script.json` for `tts_kokoro.py` (each line's `text`, plus `tts` in Devanagari for Hinglish, a `gap`, the voice and the speed).
 - Show the user the script in chat; it is short. Do not wait for approval unless they asked to review it first.

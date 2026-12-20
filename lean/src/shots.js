@@ -150,6 +150,19 @@ function flash(t) {
   flashEl.style.opacity = hit ? String(0.85 * (1 - (t - hit.t) / 0.3)) : '0';
 }
 
+// the headline sits over the first 2.5 s, fully visible from frame one (it is the cover too)
+let headEl;
+function headline(t) {
+  if (!TIMELINE.headline) return;
+  if (!headEl) {
+    headEl = document.createElement('div');
+    headEl.textContent = TIMELINE.headline.toUpperCase();
+    headEl.style.cssText = 'position:absolute;left:6%;right:6%;top:9%;z-index:5;pointer-events:none;text-align:center;font:900 8.5vmin/1.1 Montserrat,Arial,sans-serif;color:#ffe14d;-webkit-text-stroke:1.4vmin #000;paint-order:stroke fill';
+    document.querySelector('#gl').parentElement.appendChild(headEl);
+  }
+  headEl.style.display = t < 2.5 ? 'block' : 'none';
+}
+
 export const SHOTS = TIMELINE.shots.map(sh => ({
   name: sh.name, t0: sh.t0, t1: sh.t1, mode: sh.mode,
   apply(world, t, u) {
@@ -158,6 +171,7 @@ export const SHOTS = TIMELINE.shots.map(sh => ({
     const who = (sh.actors || []).map(a => actor(world, a, O, t, sh));
     placeProps(world, sh, O, t);
     flash(t);
+    headline(t);
     const fi = Math.max(0, (sh.actors || []).findIndex(a => a.who === sh.on));
     const prop = (sh.props || []).find(q => q.p === sh.on);
     const focusObj = prop ? [O[0] + prop.lx, 0, O[2] + prop.lz] : who[fi] ? who[fi].group.position.toArray() : [O[0], 0, O[2]];
@@ -182,6 +196,8 @@ export const SHOTS = TIMELINE.shots.map(sh => ({
     if (punched) { dist *= 0.74; yaw *= -0.6; ty += 0.12; }
     let yawR = yaw * DEG + (sh.cam === 'orbit' ? 0.9 * k : 0.3 * (k - 0.5));
     const side = sh.cam === 'side' || sh.cam === 'over' ? 1 : 0;
+    // a close-up on a cut-out face: step back and aim low, so the face sits above the caption and under the headline
+    if (sh.cam === 'close' && !prop && who[fi]?.look) { dist *= 1.25; ty -= 0.5; cy -= 0.5; }
     const target = [midX ?? focusObj[0], ty, focusObj[2]];
     let pos = [target[0] + Math.sin(yawR) * dist, lerp(cy, cy + 0.12, side ? 0 : k), target[2] + Math.cos(yawR) * dist];
     const shake = (sh.fx || []).includes('shake') ? Math.exp(-6 * Math.max(0, t - sh.t0)) * Math.sin(t * 60) : 0;

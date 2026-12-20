@@ -36,10 +36,16 @@ reel.lines.forEach((l, i) => {
   });
 });
 errs.push(...footballErrors(reel));
+// retention rules (references/lean.md, "Script style"): a headline on frame one and a close-up to open on
+const head = (reel.headline || '').trim();
+if (!head) errs.push('add "headline": the conflict in 6 words or fewer, shown on the first frame');
+else if (head.split(/\s+/).length > 6) errs.push(`headline: "${head}" is over 6 words`);
+const first = reel.lines?.[0]?.shots?.[0];
+if (first?.cam && first.cam !== 'close') errs.push('line 1 shot 1: the reel opens on a face, use "cam": "close" (or leave cam out)');
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 
 if (process.argv[2] === 'script') {
-  fs.writeFileSync('script.json', JSON.stringify({ lang: reel.lang || 'en', voice: reel.voice, speed: reel.speed || (reel.lang === 'hinglish' ? 1.3 : 1.3), lines: reel.lines.map(l => ({ text: l.text, tts: l.tts, gap: l.gap ?? 0.06 })) }, null, 1));
+  fs.writeFileSync('script.json', JSON.stringify({ lang: reel.lang || 'en', voice: reel.voice, speed: reel.speed || (reel.lang === 'hinglish' ? 1.2 : 1.15), lines: reel.lines.map(l => ({ text: l.text, tts: l.tts, gap: l.gap ?? 0.06 })) }, null, 1));
   process.exit(0);
 }
 const vl = JSON.parse(fs.readFileSync('audio/vo.lines.json', 'utf8'));
@@ -66,7 +72,7 @@ reel.lines.forEach((l, i) => {
   l.shots.forEach((s, j) => {
     const wi = s.w ? words.findIndex(w => w.toLowerCase().includes(s.w.toLowerCase().split(' ')[0])) : 0;
     const start = shots.length ? times[Math.max(0, wi)] : 0;
-    const sh = { ...s, set: s.set || prev.set, mode: s.mode || timeOf(l.text) || prev.mode, cam: s.cam || prev.cam, mood: s.mood || prev.mood,
+    const sh = { ...s, set: s.set || prev.set, mode: s.mode || timeOf(l.text) || prev.mode, cam: s.cam || (shots.length ? prev.cam : 'close'), mood: s.mood || prev.mood,
       actors: s.actors || [], name: `s${String(shots.length + 1).padStart(2, '0')}`, t0: +start.toFixed(3) };
     // an event happens on its word: {"move": "fly", "w": "ud"}
     const at = e => { const k = e.w ? words.findIndex(w => w.toLowerCase().includes(e.w.toLowerCase())) : -1; return e.move && k >= 0 ? { ...e, at: +times[k].toFixed(3) } : e; };
@@ -81,16 +87,17 @@ const duration = +(vl.at(-1).t1 + 0.9).toFixed(2);
 shots.forEach((s, i) => { s.t1 = i + 1 < shots.length ? shots[i + 1].t0 : duration; if (s.t1 - s.t0 < 0.5) errs.push(`${s.name}: only ${(s.t1 - s.t0).toFixed(2)} s long, remove it or move its word`); });
 // an event must have time to play before the cut
 for (const s of shots) for (const e of [...s.actors, ...(s.props || [])]) if (e.at !== undefined) e.at = +Math.max(s.t0 + 0.05, Math.min(e.at, s.t1 - 0.75)).toFixed(3);
+if (duration > 40 && !reel.long) errs.push(`too long: ${duration} s. Cut to 25-35 s (set "long": true only if the user asked for a longer reel)`);
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
-const tl = { duration, shots, flashes, cast: reel.cast || {} };
+const tl = { headline: head, duration, shots, flashes, cast: reel.cast || {} };
 fs.writeFileSync('src/timeline.json', JSON.stringify(tl));
 fs.writeFileSync('src/timeline.js', `export const TIMELINE = ${JSON.stringify(tl)};\n`);
 fs.writeFileSync('src/timing.js', `export const DURATION = ${duration};\nexport const CAPTIONS = ${JSON.stringify(captions)};\nexport const retime = () => CAPTIONS;\n`);
 const still = shots.filter(s => ![...s.actors, ...(s.props || [])].some(e => e.move || e.do?.length)).map(s => s.name);
 if (still.length > shots.length / 4) console.log(`NOTHING HAPPENS in ${still.length} of ${shots.length} shots (add a move or an action): ${still.join(' ')}`);
 const wps = reel.lines.reduce((n, l) => n + l.text.split(/\s+/).length, 0) / duration;
-if (wps < 3.3) console.log(`slow script: ${wps.toFixed(1)} words a second (aim 3.7)`);
+if (wps < 2.5 || wps > 3.5) console.log(`pace: ${wps.toFixed(1)} words a second (aim 3)`);
 const full = shots.filter(s => s.actors.length + (s.props || []).filter(p => !['sun', 'moon', 'bulb'].includes(p.p)).length > 3).map(s => s.name);
 if (full.length) console.log(`TOO CROWDED (over 3 things do not fit a vertical frame): ${full.join(' ')}`);
-const long = shots.filter(s => s.t1 - s.t0 > 4).map(s => s.name);
-console.log(`timeline: ${duration} s, ${shots.length} shots, ${captions.length} captions${long.length ? `; over 4 s (add a shot): ${long.join(' ')}` : ''}`);
+const long = shots.filter(s => s.t1 - s.t0 > 2.5).map(s => s.name);
+console.log(`timeline: ${duration} s, ${shots.length} shots, ${captions.length} captions${long.length ? `; over 2.5 s (add a shot): ${long.join(' ')}` : ''}`);
