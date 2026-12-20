@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Ulte Pair</title>
+<style>
+  @font-face { font-family: 'M'; src: url('node_modules/@fontsource/montserrat/files/montserrat-latin-900-normal.woff2') format('woff2'); font-weight: 900; }
+  @font-face { font-family: 'M'; src: url('node_modules/@fontsource/montserrat/files/montserrat-latin-800-normal.woff2') format('woff2'); font-weight: 800; }
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+  canvas { display: block; }
+  /* captions: one or two words, hard switch, centre at y = 1350 */
+  #cap { position: absolute; left: 0; right: 0; top: 1350px; transform: translateY(-50%); text-align: center;
+         font-family: 'M', sans-serif; font-weight: 900; font-size: 66px; letter-spacing: -0.5px; line-height: 1; white-space: nowrap; }
+  #cap .s, #cap .f { position: absolute; left: 0; right: 0; top: 0; }
+  #cap .s { color: #14121e; -webkit-text-stroke: 11px #14121e; text-shadow: 0 6px 10px rgba(0,0,0,.55); }
+  #cap .f { color: #fff; }
+  #cap .sizer { visibility: hidden; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="stage">
+  <div id="gl"></div>
+  <div id="cap"><span class="sizer">.</span><span class="s"></span><span class="f"></span></div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
