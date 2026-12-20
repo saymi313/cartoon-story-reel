@@ -51,6 +51,17 @@ On Windows, run the commands below in **Git Bash**. Without Chrome, run `npx pla
 
 ### 1. Add the skill
 
+**With npx** (Node 22.20 or newer; also how the skill is listed on [skills.sh](https://skills.sh)):
+
+```bash
+npx skills add saymi313/cartoon-story-reel -g -a claude-code    # Claude Code
+npx skills add saymi313/cartoon-story-reel -g -a antigravity    # Google Antigravity
+```
+
+Then run `setup.sh` from the installed folder (the paths are shown below). To update: `npx skills update`.
+
+**Or with git:**
+
 **Claude Code**
 ```bash
 git clone https://github.com/saymi313/cartoon-story-reel ~/.claude/skills/cartoon-story-reel
