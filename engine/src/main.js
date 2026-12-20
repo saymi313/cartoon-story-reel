@@ -157,6 +157,39 @@ const GRADES = {
 };
 
 const v3 = a => new THREE.Vector3(a[0], a[1], a[2]);
+
+// Safety framing: no character's head may leave the vertical frame, whatever the shot asked for.
+// The camera slides sideways / up and, only if that is not enough, steps back.
+const headBox = new THREE.Box3(), headAt = new THREE.Vector3(), headSize = new THREE.Vector3();
+const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+function keepInFrame(focus) {
+  const kv = Math.tan(camera.fov * Math.PI / 360) * 0.93, kh = kv / 0.93 * camera.aspect * 0.93;
+  let lo = -Infinity, hi = Infinity, loX = -Infinity, hiX = Infinity, top = -Infinity, n = 0;
+  const pts = [];
+  scene.traverse(o => {
+    if (!o.name.startsWith('char_') || !shown(o) || o.userData.free) return;
+    // measure the real head, so turbans, hats and tall hair count
+    const head = o.getObjectByName('charHead');
+    if (!head) return;
+    headBox.setFromObject(head);
+    if (headBox.isEmpty()) return;
+    headBox.getCenter(headAt); headBox.getSize(headSize);
+    headAt.applyMatrix4(camera.matrixWorldInverse);
+    const z = -headAt.z, r = Math.max(headSize.x, headSize.z) / 2, up = headSize.y / 2;
+    // skip what is behind, a deliberate foreground shoulder, far background, or someone clearly outside the shot
+    if (z < Math.max(0.6, focus * 0.45) || z > focus * 1.9 || Math.abs(headAt.x) > kh * z * 2.2) return;
+    pts.push({ x: headAt.x, y: headAt.y, z, r, up });
+  });
+  if (!pts.length) return;
+  let back = 0;
+  for (const p of pts) { loX = Math.max(loX, p.x + p.r - kh * p.z); hiX = Math.min(hiX, p.x - p.r + kh * p.z); }
+  if (loX > hiX) back = Math.min(7, (loX - hiX) / (2 * kh));
+  lo = loX - kh * back; hi = hiX + kh * back;
+  const dx = lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, 0));
+  for (const p of pts) top = Math.max(top, p.y + p.up - kv * (p.z + back));
+  camera.translateX(dx); camera.translateY(Math.max(0, top)); camera.translateZ(back);
+  camera.updateMatrixWorld();
+}
 function renderShot(shot, t, target) {
   const u = (t - shot.t0) / (shot.t1 - shot.t0);
   const cam = shot.apply(world, t, u);
@@ -164,6 +197,8 @@ function renderShot(shot, t, target) {
   camera.position.copy(v3(cam.pos)); camera.up.set(0, 1, 0); camera.lookAt(v3(cam.target));
   camera.rotateZ(cam.roll || 0);
   camera.updateMatrixWorld();
+  camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+  keepInFrame(cam.focus ?? 5);
 
   camera.layers.set(0); camera.layers.enable(1);
   renderer.setRenderTarget(rtScene); renderer.render(scene, camera);

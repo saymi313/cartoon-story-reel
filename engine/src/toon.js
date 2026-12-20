@@ -1031,6 +1031,7 @@ export function makeChar(kind) {
   }
   pose({});
 
+  head.name = 'charHead';
   return { group, head, setExpr, pose, handR, kind, setBackwardFeet, get expr() { return cur; }, parts: { torso, skull, armL, armR, legL, legR, root } };
 }
 

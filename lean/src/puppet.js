@@ -53,6 +53,7 @@ export function makePuppet(data) {
   const size = (n, s) => [img[n].width * s, img[n].height * s];
 
   const group = new THREE.Group(), root = new THREE.Group(), body = new THREE.Group(); group.add(root); root.add(body);
+  group.name = 'char_' + data.name;
   body.position.y = hipY;
 
   // torso
@@ -87,7 +88,7 @@ export function makePuppet(data) {
   const handR = new THREE.Group(); armR.hand.add(handR);
 
   // head: blank head drawing + a face painted on a canvas
-  const head = new THREE.Group(); head.position.y = neckY - hipY + 0.0; body.add(head);
+  const head = new THREE.Group(); head.name = 'charHead'; head.position.y = neckY - hipY + 0.0; body.add(head);
   const headTex = {}, canvases = {};
   for (const v of ['front', 'three', 'side', 'back']) {
     const c = document.createElement('canvas'); c.width = img['head_' + v].width; c.height = img['head_' + v].height;

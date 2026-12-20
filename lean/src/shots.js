@@ -90,6 +90,7 @@ function actor(world, a, O, t, sh) {
     c.handR.add(h); h.visible = true; h.scale.setScalar(k); h.position.set(0, -propSize(a.hold).h * k * 0.6, c.sit ? 0.08 : 0.22);
   }
   move(c.group, a, t, sh.t0);
+  c.group.userData.free = !!a.move; // someone flying or falling out of shot is meant to leave it
   if (does.includes('turn')) c.head.rotation.y = a.face === 'away' ? lerp(0, 2.4, ss(0.25, 0.65, u)) : lerp(-1.2, 0, ss(0.25, 0.65, u));
   if (does.includes('lantern')) { const L = world.lantern; c.handR.add(L.group); L.group.position.set(0, -(L.grip ?? 0.47), 0); L.group.visible = true; L.setLit(0.55 - 0.1 * Math.sin(t * 19)); }
   if (does.includes('backfeet')) { // read side-on: face 'right' or 'left', feet point the other way
