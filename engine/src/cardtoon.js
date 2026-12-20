@@ -405,6 +405,8 @@ const mouth = (p, kind, mx, my, u, k = 1) => {
   }
 };
 const TALK = [null, "talk1", "talk2", "O"];
+/** a sweat drop: a small white teardrop with a thin ink edge (a pale blue dot read as an earring at night) */
+const sweat = (p, x, y, u) => p.poly([[x, y - 7 * u], [x + 3.6 * u, y + 1 * u], [x + 2.6 * u, y + 4.6 * u], [x, y + 5.8 * u], [x - 2.6 * u, y + 4.6 * u], [x - 3.6 * u, y + 1 * u]], "#f4fbff", 1.6 * u);
 const faceFront = (p, cx, cy, W, expr, facing, look, lid, brim, skin, moustache, stout = false, talk = 0) => {
   const u = W / 100, F = FACE[expr], fx = cx + 7 * u * facing;
   const ex = (F.eye[0] === "shock" ? 12 : 13) * u, ey = cy;
@@ -420,7 +422,7 @@ const faceFront = (p, cx, cy, W, expr, facing, look, lid, brim, skin, moustache,
   mouth(p, talk ? TALK[talk] : F.mouth, mx, my, u);
   if (moustache) for (const s of [-1, 1])
     taper(p, [mx + s * 1.5 * u, cy + 12.5 * u], [mx + s * (stout ? 19 : 15) * u, cy + (stout ? 10.5 : 15) * u], stout ? 5.5 * u : 4.5 * u, 1.6 * u, moustache);
-  if (expr === "nervous") p.ell(cx + 40 * u * (facing || 1), cy - 22 * u, 3 * u, 5 * u, "#9fd4ff", 2 * u);
+  if (expr === "nervous") sweat(p, cx + 34 * u * (facing || 1), cy - 20 * u, u); // on the forehead, inside the head
 };
 const faceSide = (p, hx, hy, W, expr, lid, brim, skin, moustache, stout = false, talk = 0) => {
   const u = W / 100, F = FACE[expr], ex = hx + 27 * u, ey = hy;
@@ -432,7 +434,7 @@ const faceSide = (p, hx, hy, W, expr, lid, brim, skin, moustache, stout = false,
   p.stroke([[hx + 44 * u, hy + 4 * u], [hx + 47.5 * u, hy + 9 * u], [hx + 43 * u, hy + 10 * u]], 3 * u);
   mouth(p, talk ? TALK[talk] : F.mouth, hx + 33 * u, hy + 21 * u, u, 0.62);
   if (moustache) taper(p, [hx + 41 * u, hy + 13.5 * u], [hx + 25 * u, hy + (stout ? 11.5 : 16) * u], stout ? 5.5 * u : 4.5 * u, 1.6 * u, moustache);
-  if (expr === "nervous") p.ell(hx - 30 * u, hy - 24 * u, 3 * u, 5 * u, "#9fd4ff", 2 * u);
+  if (expr === "nervous") sweat(p, hx + 8 * u, hy - 20 * u, u);
 };
 const BONNET = "#e9cf8f", BONNET_BRIM = "#d6b46a";
 const hatBehind = (p, o, H, cx, hc, light, thick, ow, side) => {

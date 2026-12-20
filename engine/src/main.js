@@ -59,7 +59,11 @@ const inkMat = new THREE.ShaderMaterial({
     void main(){
       vec3 c = texture2D(tColor, vUv).rgb;
       float z0 = linDepth(tDepth, vUv);
-      vec3 n0 = texture2D(tNormal, vUv).xyz * 2. - 1.;
+      vec4 nc = texture2D(tNormal, vUv);
+      // flat cartoon cards mark themselves with normal alpha 0.5: they carry their own plum outline, so the world ink
+      // neither draws over them nor rings them (a second line along thin legs and arms)
+      if (abs(nc.a - 0.5) < 0.2) { gl_FragColor = vec4(c, 1.); return; }
+      vec3 n0 = nc.xyz * 2. - 1.;
       // two rings of 12 taps: silhouettes (depth steps) ink at full width, creases (normal turns) a bit thinner.
       // Each tap's response is smoothed, so the line edge is anti-aliased instead of stair-stepped.
       float e = 0.;
@@ -69,8 +73,10 @@ const inkMat = new THREE.ShaderMaterial({
         for (int i = 0; i < 12; i++) {
           float a = float(i) * 0.5236 + float(ring) * 0.26;
           vec2 o = vec2(cos(a), sin(a)) * rw / res;
+          vec4 nt = texture2D(tNormal, vUv + o);
+          if (abs(nt.a - 0.5) < 0.2) continue;
           float z = linDepth(tDepth, vUv + o);
-          vec3 n = texture2D(tNormal, vUv + o).xyz * 2. - 1.;
+          vec3 n = nt.xyz * 2. - 1.;
           float dz = (z - z0) / min(z, z0);
           e = max(e, smoothstep(0.02, 0.06, dz));
           float crease = smoothstep(0.16, 0.36, 1. - dot(n, n0)) * step(length(n), 1.5) * step(0.2, length(n0));

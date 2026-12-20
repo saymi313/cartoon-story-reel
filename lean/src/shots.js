@@ -90,8 +90,12 @@ function actor(world, a, O, t, sh) {
   }
   if (a.hold) {
     const key = a.who + a.hold, h = (held[key] ||= makeProp(a.hold));
-    const k = Math.min(0.32, 0.45 / Math.max(0.01, propSize(a.hold).h));
-    c.handR.add(h); h.visible = true; h.scale.setScalar(k); h.position.set(0, -propSize(a.hold).h * k * 0.6, c.sit ? 0.08 : 0.22);
+    // the hand grips the prop's middle: props are built standing on the ground (a phone's screen sits at y 1.3),
+    // so measure the centre once, before the prop is attached, and offset by it
+    if (!h.userData.mid) { h.parent?.remove(h); h.scale.setScalar(1); h.position.set(0, 0, 0); h.updateMatrixWorld(true);
+      const b = new THREE.Box3().setFromObject(h); h.userData.mid = b.isEmpty() ? new THREE.Vector3() : b.getCenter(new THREE.Vector3()); }
+    const k = Math.min(0.32, 0.45 / Math.max(0.01, propSize(a.hold).h)), m = h.userData.mid;
+    c.handR.add(h); h.visible = true; h.scale.setScalar(k); h.position.set(-m.x * k, -m.y * k, (c.sit ? 0.08 : 0.22) - m.z * k);
   }
   move(c.group, a, t, sh.t0);
   c.group.userData.free = !!a.move; // someone flying or falling out of shot is meant to leave it

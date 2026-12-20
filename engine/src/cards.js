@@ -15,7 +15,7 @@ const FPS = 30;
 // pants are dark on purpose: the stick legs are drawn half-way to ink, like the reference
 const BROWN = '#5a3a22';
 export const OUTFITS = {
-  ali:       { jacket: '#2f66d0', pants: '#3b3f52', boots: BROWN, hat: 'hair', hairCut: 0.3, hair: '#17141f', skin: '#eec39a', kameez: 0.3, seed: 3 },
+  ali:       { jacket: '#4a6db0', pants: '#3b3f52', boots: BROWN, hat: 'hair', hairCut: 0.3, hair: '#17141f', skin: '#eec39a', kameez: 0.3, seed: 3 },
   elder:     { jacket: '#efece3', pants: '#5e584c', boots: '#a0702e', hat: 'pagri', pagri: '#f3f1ea', beard: '#f2efe8', moustache: '#d8d2c6', vest: '#7a4a2a', skin: '#e6b98f', kameez: 0.5, seed: 5, expr: 'stern' },
   ammi:      { jacket: '#2f8a55', pants: '#4f4036', boots: '#e3ad84', hat: 'dupatta', dupatta: '#8c2338', drape: '#8c2338', hair: '#2a1a16', skin: '#f0c8a0', kameez: 0.55, seed: 2 },
   dadi:      { jacket: '#a993d6', pants: '#544a66', boots: '#d9a37e', hat: 'dupatta', dupatta: '#f1ede4', drape: '#f1ede4', hair: '#b9b4ba', skin: '#e9c19c', glasses: true, kameez: 0.55, seed: 6 },
@@ -66,7 +66,7 @@ function cardMaterial() {
 const normalProxy = () => new THREE.ShaderMaterial({
   uniforms: { map: { value: null } }, side: THREE.DoubleSide,
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-  fragmentShader: 'uniform sampler2D map; varying vec2 vUv; void main(){ if (texture2D(map, vUv).a < 0.5) discard; gl_FragColor = vec4(0.5, 0.5, 1., 1.); }',
+  fragmentShader: 'uniform sampler2D map; varying vec2 vUv; void main(){ if (texture2D(map, vUv).a < 0.5) discard; gl_FragColor = vec4(0.5, 0.5, 1., 0.5); }' // alpha 0.5 marks a card: the world ink skips it (cards draw their own outline),
 });
 
 let blobTex = null;
