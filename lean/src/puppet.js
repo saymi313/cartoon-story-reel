@@ -17,7 +17,7 @@ export async function loadPuppet(name) {
   const rig = await (await fetch(base + 'rig.json')).json();
   const names = ['head_front', 'head_three', 'head_side', 'head_back', 'torso_front', 'torso_three', 'torso_side',
     'hand_relaxed', 'hand_point', 'hand_fist', 'hand_open', 'hand_hold', 'shoe_l', 'shoe_r',
-    ...Object.keys(rig.faces), ...Array.from({ length: rig.talk }, (_, i) => `talk_${i}`)];
+    ...Object.keys(rig.faces), ...(rig.exprs || []).map(e => 'x_' + e), ...Array.from({ length: rig.talk }, (_, i) => `talk_${i}`)];
   const img = {};
   await Promise.all(names.map(async n => { img[n] = await loadImg(base + n + '.png'); }));
   return { name, rig, img };
@@ -98,15 +98,18 @@ export function makePuppet(data) {
   const skull = card(canvases.front, headW, headH); skull.position.set(0, headH / 2 - 0.07, 0.04); head.add(skull);
 
   let cur = 'neutral', mouthLv = 0, view = 'front', flip = false, shown = '';
-  const EXPR = { neutral: 'neutral', happy: 'happy', grin: 'grin', smile_evil: 'smug', terrified: 'shocked', scared: 'scared', worried: 'sad', stern: 'angry', blank: 'neutral', sleep: 'happy', relieved: 'happy' };
+  const EXPR = { angry: 'angry', shocked: 'shocked', crying: 'sad', neutral: 'neutral', happy: 'happy', grin: 'grin', smile_evil: 'smug', terrified: 'shocked', scared: 'scared', worried: 'sad', stern: 'angry', blank: 'neutral', sleep: 'happy', relieved: 'happy' };
+  const OWN = { happy: 'happy', grin: 'happy', relieved: 'happy', smile_evil: 'happy', stern: 'angry', angry: 'angry', scared: 'shocked', terrified: 'shocked', shocked: 'shocked', crying: 'crying', worried: 'crying' };
   function paint() {
     const key = cur + mouthLv + view;
     if (key === shown) return;
     shown = key;
     const c = canvases[view], g = c.getContext('2d');
-    g.clearRect(0, 0, c.width, c.height); g.drawImage(img['head_' + view], 0, 0);
+    g.clearRect(0, 0, c.width, c.height);
+    const own = rig.exprs && (OWN[cur] || 'neutral'); // a drawn head per expression
+    g.drawImage(img[own ? 'x_' + own : 'head_' + view], 0, 0);
     if (rig.keepFace) { // a likeness keeps its own face; only talking adds an open mouth over it
-      if (mouthLv) {
+      if (mouthLv && (!own || own === 'neutral' || own === 'happy')) { // the other faces already have open or set mouths
         const t = img[`talk_${Math.min(mouthLv, 3)}`], m = rig.mouth, w = m.w * [0, 0.8, 0.95, 0.7][Math.min(mouthLv, 3)], h = w * t.height / t.width;
         g.drawImage(t, m.x - w / 2, m.y - h * 0.4, w, h);
       }

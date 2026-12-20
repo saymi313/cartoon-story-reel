@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { TIMELINE } from './timeline.js';
 import { makeChar } from './toon.js';
-import { buildSet, makeProp, loadLogos, makeAtmos, makeShaft } from './sets.js';
+import { buildSet, makeProp, loadLogos, loadBackdrops, makeAtmos, makeShaft } from './sets.js';
 import { layout, propSize } from './layout.js';
 import { loadPuppet, makePuppet } from './puppet.js';
 
@@ -10,7 +10,8 @@ import { loadPuppet, makePuppet } from './puppet.js';
 const CAST = TIMELINE.cast || {};
 const sheets = {};
 await Promise.all([...new Set(Object.values(CAST))].map(async n => { sheets[n] = await loadPuppet(n); }));
-await loadLogos(TIMELINE.shots.flatMap(s => (s.props || []).filter(q => q.p === 'crest' || q.p === 'flag').map(q => `${q.p}-${q.text}`)));
+await loadBackdrops(TIMELINE.shots.map(s => s.set));
+await loadLogos(TIMELINE.shots.flatMap(s => (s.props || []).filter(q => ['crest', 'flag', 'item'].includes(q.p)).map(q => `${q.p}-${q.text}`)));
 
 const lerp = (a, b, k) => a + (b - a) * k;
 const ss = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
@@ -67,7 +68,8 @@ function actor(world, a, O, t, sh) {
   c.group.visible = true;
   c.group.position.set(O[0] + a.lx + Math.sin(ry) * d, 0, O[2] + a.lz + Math.cos(ry) * d);
   if (!c.look) c.group.rotation.set(0, ry, 0);
-  c.setExpr(a.expr || 'neutral');
+  const ex = a.expr || 'neutral'; // the three drawn-face moods have near equivalents on the built-in faces
+  c.setExpr(CAST[a.who] ? ex : { angry: 'stern', shocked: 'scared', crying: 'worried' }[ex] || ex);
   const gesture = does.find(x => ['point', 'beckon', 'hands_mouth', 'shrug', 'knock'].includes(x));
   const pose = { t, headTilt: 0.06 * Math.sin(t * 1.3 + (a.x || 0)) };
   if (moving) { pose.walk = (speed * (t - sh.t0) / 1.3) * Math.PI * 2 + 0.001; pose.lean = does.includes('run') ? 0.22 : 0.04; c.group.position.y = Math.abs(Math.sin(pose.walk)) * 0.06; }

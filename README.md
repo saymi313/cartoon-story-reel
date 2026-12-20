@@ -69,7 +69,9 @@ You don't have to type these. They are built in.
 ## Football reels
 
 A football sub-skill ([references/football.md](references/football.md)) with 45 player, coach and president caricatures,
-36 club and national crests, 18 flags, a stadium set, and fact-checking rules. Try:
+36 club and national crests, 18 flags, 8 painted sets, 9 football props, 20 faces with five emotions, and
+fact-checking rules. The agent asks whether it is a football reel, and the build rejects one that leaves the named
+players or clubs off screen. Try:
 
 > Use the cartoon-story-reel skill: make a reel on why Messi left Barcelona for PSG.
 

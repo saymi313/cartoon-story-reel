@@ -32,7 +32,15 @@ const BACK = {
   graveyard(g, w, h, r) { sky(g, w, h, '#0c1038', '#584888'); blob(g, w * 0.55, 270, 80, '#f0ecd0'); for (let x = 0; x < w; x += 130 + r() * 90) { block(g, x, h - 200 - r() * 60, 70, 260, '#505878'); blob(g, x + 35, h - 200 - r() * 60, 35, '#505878'); } },
 };
 const FLOOR = { city: '#3a3a52', street: '#8a8078', office: '#70808a', classroom: '#a07850', palace: '#8a2838', fort: '#c08858', desert: '#d8a058', mountains: '#708858', sea: '#8a6038', space: '#585068', graveyard: '#3a4838', stadium: '#3f8a40' };
-export const SETS = Object.keys(BACK);
+// painted backdrops in backdrops/<name>.jpg: [height in the picture where the floor begins, floor colour]
+const PAINTED = { lockerroom: [0.70, '#b5aa9c'], pressroom: [0.80, '#4a4668'], tunnel: [0.72, '#4a4452'], boardroom: [0.70, '#70443c'], training: [0.56, '#6aa23c'], podium: [0.77, '#2c2a50'], pitch: [0.56, '#6aa23c'], fans: [0.77, '#468a54'] };
+const paintings = {};
+export async function loadBackdrops(names) {
+  await Promise.all([...new Set(names)].filter(n => PAINTED[n]).map(async n => {
+    const t = await new THREE.TextureLoader().loadAsync(`backdrops/${n}.jpg`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; paintings[n] = t;
+  }));
+}
+export const SETS = [...Object.keys(BACK), ...Object.keys(PAINTED)];
 
 const place = (g, p, x, y, z) => {
   const o = makeProp(p), b = new THREE.Box3().setFromObject(o);
@@ -41,17 +49,29 @@ const place = (g, p, x, y, z) => {
 };
 export function buildSet(name) {
   const g = new THREE.Group(), r = rng(7 + name.length);
-  const tex = canvasTex(2400, 1024, (c, w, h) => BACK[name](c, w, h, r));
+  const art = PAINTED[name];
+  let tex, high = 13, mid = 4.6;
+  if (art) { // the picture keeps its shape in the middle of the arc and mirrors out to the sides
+    high = 11; mid = high * (art[0] - 0.5);
+    tex = paintings[name]; tex.wrapS = THREE.MirroredRepeatWrapping;
+    const rep = Math.PI * 13 / (high * tex.image.width / tex.image.height);
+    tex.repeat.set(rep, 1); tex.offset.set(0.5 - rep / 2, 0);
+  } else tex = canvasTex(2400, 1024, (c, w, h) => BACK[name](c, w, h, r));
   // turned inside out so it faces inwards: the outline pass then sees it and draws nothing from behind it through it
-  const back = add(g, new THREE.CylinderGeometry(13, 13, 13, 64, 1, true, Math.PI / 2, Math.PI).scale(-1, 1, 1), new THREE.MeshBasicMaterial({ map: tex, fog: false }), 0, 4.6, 3);
+  const back = add(g, new THREE.CylinderGeometry(13, 13, high, 64, 1, true, Math.PI / 2, Math.PI).scale(-1, 1, 1), new THREE.MeshBasicMaterial({ map: tex, fog: false }), 0, mid, 3);
   back.castShadow = back.receiveShadow = false;
-  const fl = add(g, new THREE.CircleGeometry(15, 48), toonMat(FLOOR[name], { map: TEX.mud }), 0, 0, 0); fl.rotation.x = -Math.PI / 2;
+  const fl = add(g, new THREE.CircleGeometry(15, 48), toonMat(art ? art[1] : FLOOR[name], { map: TEX.mud }), 0, 0, 0); fl.rotation.x = -Math.PI / 2;
+  if (art) { // the painted colour exactly, unaffected by the lamps, with a soft shadow layer just above it
+    fl.material = new THREE.MeshBasicMaterial({ color: art[1], fog: false }); fl.receiveShadow = false;
+    const sh = add(g, new THREE.CircleGeometry(15, 48), new THREE.ShadowMaterial({ opacity: 0.28 }), 0, 0.002, 0);
+    sh.rotation.x = -Math.PI / 2; sh.castShadow = false;
+  }
   const key = new THREE.PointLight('#ffe8c8', 11, 20, 1.4); key.position.set(2.5, 4.5, 4); g.add(key);
   const fill = new THREE.PointLight('#88a8ff', 6, 18, 1.4); fill.position.set(-4, 3, 1); g.add(fill);
   if (name === 'office' || name === 'classroom') for (const x of [-2.6, 2.6]) place(g, 'desk', x, 0, -1.6);
-  if (name === 'stadium') { // mown stripes and the halfway markings, flat on the grass
-    const flat = (geo, color, y, z) => { const m = add(g, geo, toonMat(color), 0, y, z); m.rotation.x = -Math.PI / 2; m.castShadow = false; };
-    for (let i = -5; i < 5; i += 2) flat(new THREE.PlaneGeometry(24, 1.4), '#4a9a48', 0.004, i * 1.4);
+  if (name === 'stadium' || name === 'training' || name === 'pitch') { // mown stripes and the halfway markings, flat on the grass
+    const flat = (geo, color, y, z) => { const m = add(g, geo, art ? new THREE.MeshBasicMaterial({ color, fog: false }) : toonMat(color), 0, y, z); m.rotation.x = -Math.PI / 2; m.castShadow = false; };
+    for (let i = -5; i < 5; i += 2) flat(new THREE.PlaneGeometry(24, 1.4), art ? '#78b044' : '#4a9a48', 0.004, i * 1.4);
     flat(new THREE.PlaneGeometry(24, 0.07), '#e8f4e8', 0.008, -1.6);
     flat(new THREE.RingGeometry(2.0, 2.08, 64), '#e8f4e8', 0.009, -1.6);
   }
@@ -82,6 +102,7 @@ function picture(g, map, w, x, y) {
 
 const PROP = {
   crest(g, text) { const t = logos['crest-' + text], w = 1.25 * Math.min(1, t.image.width / t.image.height); picture(g, t, w, 0, 1.45); },
+  item(g, text) { const t = logos['item-' + text], w = 1.05 * Math.min(1, t.image.width / t.image.height); picture(g, t, w, 0, 1.2); },
   flag(g, text) { picture(g, logos['flag-' + text], 1.3, 0.65, 1.85); cyl(g, 0.04, 0.04, 2.3, '#c8ccd8', -0.02, 1.15, 0); },
   football(g) { const b = ball(g, 0.24, '#f4f4f4', 0, 0.24, 0); const t = (1 + Math.sqrt(5)) / 2; for (const [x, y, z] of [[0, 1, t], [0, -1, t], [0, 1, -t], [0, -1, -t], [1, t, 0], [-1, t, 0], [1, -t, 0], [-1, -t, 0], [t, 0, 1], [t, 0, -1], [-t, 0, 1], [-t, 0, -1]]) { const v = new THREE.Vector3(x, y, z).normalize().multiplyScalar(0.205); ball(b, 0.06, '#20202c', v.x, v.y, v.z); } },
   trophy(g) { cyl(g, 0.22, 0.26, 0.2, '#2f6a40', 0, 0.1, 0); cyl(g, 0.07, 0.14, 0.45, '#f4c430', 0, 0.42, 0); cyl(g, 0.3, 0.1, 0.4, '#f4c430', 0, 0.84, 0); ball(g, 0.2, '#f4c430', 0, 1.15, 0); },

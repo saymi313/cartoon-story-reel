@@ -7,10 +7,11 @@ P="$ROOT/$1"
 [ -n "$1" ] || { echo "usage: new.sh <slug>"; exit 1; }
 [ -e "$P" ] && { echo "$P already exists"; exit 1; }
 mkdir -p "$P"/{src,audio,out}
-cp "$SKILL"/engine/{index.html,render.mjs,words.py} "$SKILL"/scripts/tts_kokoro.py "$SKILL"/lean/{compile.mjs,sfx.py,check.py,reel.sh} "$P/"
+cp "$SKILL"/engine/{index.html,render.mjs,words.py} "$SKILL"/scripts/tts_kokoro.py "$SKILL"/lean/{compile.mjs,football.mjs,sfx.py,check.py,reel.sh} "$P/"
 cp "$SKILL"/engine/src/{main.js,toon.js} "$SKILL"/lean/src/{world.js,sets.js,shots.js,layout.js,puppet.js} "$P/src/"
 [ -d "$SKILL/characters" ] && cp -r "$SKILL/characters" "$P/"
 [ -d "$SKILL/logos" ] && cp -r "$SKILL/logos" "$P/"
+[ -d "$SKILL/backdrops" ] && cp -r "$SKILL/backdrops" "$P/"
 echo '{"type":"module"}' > "$P/package.json"
 for d in "$ROOT"/*; do
   if [ -d "$d/node_modules/three" ] && [ -d "$d/node_modules/playwright" ]; then cp -r "$d/node_modules" "$P/"; break; fi

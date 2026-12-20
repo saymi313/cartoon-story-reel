@@ -1,7 +1,13 @@
 # Lean mode (the default): one reel = one `reel.json`. No new code, no agents, no critique agent.
 
+## Football? Decide this first
+If the topic involves a player, club, national team, match, coach or president, it is a football reel:
+**read [football.md](football.md) before writing anything**, set `"football": true` in reel.json, and use the real
+faces, crests, flags, football sets and `expr` on every shot. The build rejects a football reel that uses the
+generic characters or leaves a named player or club off screen. For any other topic set `"football": false`.
+
 ## Token budget: keep it small
-Do not read engine sources, `style.md` or other references. Do not spawn agents. Look at exactly one image per reel (`out/sheet.jpg`).
+Do not read engine sources, `style.md` or other references (except `football.md` for football reels). Do not spawn agents. Look at exactly one image per reel (`out/sheet.jpg`).
 This file has everything.
 
 ## First: one opening question (every time, before writing anything)
@@ -15,7 +21,7 @@ or another agent use its choice/question tool. Only if there is no such tool, sh
 | English | am_onyx | am_michael | af_heart | af_bella |
 | Hinglish | hm_omega | hm_psi | hf_alpha | hf_beta |
 
-3. **Characters:** Pre-built from the library (recommended) / Simple built-in / New ones from my own sheet. See `references/characters.md`.
+3. **Is this a football reel? / Characters:** Football (real player faces, crests and emotions) / Not football: pre-built library / Not football: simple built-in / New ones from my own sheet. Put Football first when the topic is about football. See `references/characters.md`.
    With pre-built, pick the characters that fit the story yourself and say which.
 4. **Mode:** Lean (recommended: about 5-6 reels per session) / Full (custom sets and a critique agent; far more tokens).
    Full mode uses characters written for that reel, so if the user picks Full with library or sheet characters, say they need Lean.
@@ -84,14 +90,14 @@ English: `"lang": "en"`, a voice such as `am_onyx`, no `tts`.
 
 | Field | Values |
 |---|---|
-| set | village, tree (peepal), room (night house), city, street, office, classroom, palace, fort, desert, mountains, sea, space, graveyard, stadium |
+| set | village, tree (peepal), room (night house), city, street, office, classroom, palace, fort, desert, mountains, sea, space, graveyard, stadium, lockerroom pressroom tunnel boardroom training podium pitch fans (football.md) |
 | mode | night, day, red, warm (room) |
 | cam | close, medium, wide, low, high, feet, side, orbit, push, over, prop. `on` = the actor or prop it frames |
 | who | ali (young man), elder, churail, ammi (mother), villagerA, villagerB |
 | expr | neutral happy stern scared terrified grin worried blank sleep smile_evil relieved |
 | do | walk run talk point beckon hands_mouth shrug knock react armsUp lookDown lantern turn sit leanin backfeet (use with cam feet/side and face right); `hold`: any small prop |
 | face | cam right left away halfright halfleft |
-| props | sign (with text) chest coins crown globe book desk phone clock (text "11:45") pillar rock grave crate tree map car house building lift door bed button box bulb sun moon money chair football trophy goal crest flag (football.md) |
+| props | sign (with text) chest coins crown globe book desk phone clock (text "11:45") pillar rock grave crate tree map car house building lift door bed button box bulb sun moon money chair football trophy goal crest flag item (football.md) |
 | fx / sfx | impact shake flash redflash / riser silence knock door heartbeat stab |
 | mood (music) | calm tension chase sad wonder dread triumph |
 | atmos | dust fireflies rain snow embers |

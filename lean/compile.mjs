@@ -1,13 +1,14 @@
 // reel.json -> script.json (voice)            : node compile.mjs script
 // reel.json + audio/*.json -> src/timeline.*  : node compile.mjs timeline
 import fs from 'node:fs';
+import { footballErrors } from './football.mjs';
 const reel = JSON.parse(fs.readFileSync('reel.json', 'utf8'));
-const SETS = 'village tree room city street office classroom palace fort desert mountains sea space graveyard stadium'.split(' ');
+const SETS = 'village tree room city street office classroom palace fort desert mountains sea space graveyard stadium lockerroom pressroom tunnel boardroom training podium pitch fans'.split(' ');
 const CAMS = 'close medium wide low high feet side orbit push over prop'.split(' ');
 const WHO = 'ali elder churail villagerA villagerB ammi'.split(' ');
-const EXPR = 'neutral happy stern scared terrified grin worried blank sleep smile_evil relieved'.split(' ');
+const EXPR = 'neutral happy stern scared terrified grin worried blank sleep smile_evil relieved angry shocked crying'.split(' ');
 const DO = 'walk run talk point beckon hands_mouth shrug knock react armsUp lookDown lantern turn backfeet sit leanin'.split(' ');
-const PROPS = 'sign chest coins crown globe book desk phone clock pillar rock grave crate tree map car house building lift door bed button box bulb sun moon money chair football trophy goal crest flag'.split(' ');
+const PROPS = 'sign chest coins crown globe book desk phone clock pillar rock grave crate tree map car house building lift door bed button box bulb sun moon money chair football trophy goal crest flag item'.split(' ');
 const MOVES = 'fly fall rise left right enter tip spin shake pop vanish grow open'.split(' ');
 const MODES = 'night day red warm'.split(' ');
 const ATMOS = 'dust fireflies rain snow embers'.split(' ');
@@ -29,11 +30,12 @@ reel.lines.forEach((l, i) => {
     const at = `line ${i + 1} shot ${j + 1}`;
     chk(s.set, SETS, at); chk(s.cam, CAMS, at); chk(s.mode, MODES, at); chk(s.atmos, ATMOS, at); chk(s.mood, MOODS, at);
     (s.actors || []).forEach(a => { chk(a.who, [...WHO, ...Object.keys(reel.cast || {})], at); chk(a.expr, EXPR, at); (a.do || []).forEach(d => chk(d, DO, at)); chk(a.move, MOVES, at); chk(a.hold, PROPS, at); });
-    (s.props || []).forEach(p => { chk(p.p, PROPS, at); if ((p.p === 'crest' || p.p === 'flag') && !fs.existsSync(`logos/${p.p}-${p.text}.png`)) errs.push(`${at}: no logos/${p.p}-${p.text}.png`); chk(p.move, MOVES, at); });
+    (s.props || []).forEach(p => { chk(p.p, PROPS, at); if (['crest', 'flag', 'item'].includes(p.p) && !fs.existsSync(`logos/${p.p}-${p.text}.png`)) errs.push(`${at}: no logos/${p.p}-${p.text}.png`); chk(p.move, MOVES, at); });
     if (j > 0 && !s.w) errs.push(`${at}: needs "w" (the word it cuts on)`);
     if (j > 0 && s.w && !l.text.toLowerCase().includes(s.w.toLowerCase())) errs.push(`${at}: word "${s.w}" is not in the line`);
   });
 });
+errs.push(...footballErrors(reel));
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 
 if (process.argv[2] === 'script') {
