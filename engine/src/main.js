@@ -163,6 +163,9 @@ const GRADES = {
   room:     { lift: [0.020, 0.018, 0.050], gain: [1.14, 1.08, 1.06], sat: 1.15, bloom: 0.14 },
   room_red: { lift: [0.035, 0.010, 0.025], gain: [1.12, 0.84, 0.92], sat: 1.12, bloom: 0.16 },
   night:    { lift: [0.020, 0.035, 0.085], gain: [1.16, 1.20, 1.30], sat: 1.18, bloom: 0.16 },
+  // spooky shots: the same worlds, but properly dark
+  night_dark: { lift: [0.008, 0.016, 0.050], gain: [0.66, 0.74, 0.98], sat: 1.05, bloom: 0.20 },
+  room_dark:  { lift: [0.008, 0.010, 0.035], gain: [0.74, 0.68, 0.76], sat: 1.02, bloom: 0.18 },
   red:      { lift: [0.035, 0.010, 0.020], gain: [1.10, 0.82, 0.86], sat: 1.10, bloom: 0.15 },
   morning:  { lift: [0.020, 0.024, 0.036], gain: [1.12, 1.11, 1.08], sat: 1.10, bloom: 0.12 },
 };

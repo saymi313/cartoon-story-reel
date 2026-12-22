@@ -1,6 +1,7 @@
 // Cut-out puppet made from a character sheet (characters/<name>/, cut by character.py). Same interface as makeChar.
 // Flat drawings turned to face the camera; arms and legs are drawn here so elbows and knees can bend.
 import * as THREE from 'three';
+import { groundShadow, moodMarks } from './cards.js';
 
 const INK = '#1e1320';
 const PX = 2.6 / 997; // world units per pixel of the reference body sheet: the character is 2.6 tall
@@ -22,6 +23,12 @@ export async function loadPuppet(name) {
   await Promise.all(names.map(async n => { img[n] = await loadImg(base + n + '.png'); }));
   return { name, rig, img };
 }
+
+const SU = 0.0034; // metres per design unit of the marks card (as cards.js)
+const MARKS = {
+  terrified: ['shock', 'sweat'], shocked: ['shock'], scared: ['sweat'], angry: ['anger'], crying: ['tears'],
+  sleep: ['zzz'], dazed: ['stars'], relieved: ['relief'],
+};
 
 // the outline pass needs to know where each drawing is, or lines from behind would show through it
 const normalProxy = map => new THREE.ShaderMaterial({
@@ -56,6 +63,9 @@ export function makePuppet(data) {
 
   const group = new THREE.Group(), root = new THREE.Group(), body = new THREE.Group(); group.add(root); root.add(body);
   group.name = 'char_' + data.name;
+  // grounding and comic marks, as on the built-in cards
+  const shadow = groundShadow(group), marks = moodMarks(root);
+  root.add(marks.mesh); marks.mesh.position.z = 0.12;
   body.position.y = hipY;
 
   // torso
@@ -179,6 +189,7 @@ export function makePuppet(data) {
       A.pic.scale.x = Math.abs(A.pic.scale.x) * ((A === armL && g === 'point') ? -1 : A.s);
     }
     if (g === 'point') armL.pic.rotation.z = -(armL.sh.rotation.z + armL.el.rotation.z) - Math.PI * 0 ;
+    if ((p.lantern || 0) > 0 && !g) setArm(armR, 1.15, 0.35, 0.06);
     head.rotation.z = (p.headTilt || 0) + (g === 'shrug' ? 0.15 * k : 0) + 0.012 * Math.sin(t * 0.7);
     head.position.y = neckY - hipY + 0.008 * breath - 0.06 * clamp01(p.lookDown || 0);
     group.updateMatrixWorld(true);
@@ -188,6 +199,16 @@ export function makePuppet(data) {
     let open = clamp01(p.talk || 0);
     if (open) open *= 0.3 + 0.7 * Math.abs(Math.sin(t * 11 + 1.3 * Math.sin(t * 5.3)));
     mouthLv = open < 0.14 ? 0 : open < 0.4 ? 1 : open < 0.7 ? 2 : 3;
+    // marks around the head, from the feeling and the action (the face itself is never drawn over)
+    const m = [...(MARKS[cur] || [])];
+    if (b > 0.02) m.push('exclaim');
+    if (g === 'shrug' && k > 0.5) m.splice(0, m.length, ...m.filter(x => x !== 'shock'), 'question');
+    if (g === 'knock' && k > 0.5) m.push('knock');
+    if (walking && lean > 0.15) m.push('dust');
+    const hh2 = headH / 2, hx = head.position.x, hy = body.position.y + head.position.y + skull.position.y;
+    // head centre and half size in the marks' design units (600 x 1000, soles at 975)
+    marks.show(m, [300 + hx / SU, 975 - hy / SU, headW * 0.45 / SU, hh2 * 0.9 / SU], t, group.position.x > 0.3 ? -1 : 1);
+    shadow.update(false);
     paint();
   }
 

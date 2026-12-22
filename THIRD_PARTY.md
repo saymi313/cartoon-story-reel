@@ -2,6 +2,9 @@
 
 `engine/src/cardtoon.js` (the flat cartoon character drawing) is adapted from the cartoon-3d-short skill:
 
+`lean/src/dressing.js` (merge batch, house relief, painted facades, roofs, cobbles, grass, stone, clouds and rounded plants) is ported
+from the same skill's `templates/bridge/build.ts` and `paint.ts`, under the same licence:
+
 ```
 MIT License
 

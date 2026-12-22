@@ -26,9 +26,9 @@ let shaft;
 
 // camera presets: [distance, camera height, target height, fov, yaw degrees]. 'head'-relative heights use h.
 const CAMS = {
-  close: [3.3, 2.1, 1.95, 36, 6], medium: [4.9, 2.1, 1.55, 40, -10], wide: [7.4, 2.5, 1.3, 44, 8], low: [3.9, 0.6, 1.8, 42, -14],
-  high: [5.0, 3.6, 1.2, 42, 16], feet: [2.9, 0.8, 0.25, 36, 0], side: [5.0, 1.9, 1.3, 42, 70], orbit: [4.6, 2.0, 1.5, 40, -28],
-  push: [7.0, 2.3, 1.6, 40, 4], over: [4.2, 2.45, 1.7, 40, 24], prop: [3.6, 2.0, 1.2, 38, -8],
+  close: [4.1, 2.2, 1.9, 36, 6], medium: [7.3, 2.5, 1.7, 40, -10], wide: [8.8, 3.0, 1.8, 44, 8], low: [6.2, 0.8, 1.7, 42, -14],
+  high: [7.6, 4.6, 1.3, 42, 16], feet: [2.9, 0.8, 0.25, 36, 0], side: [7.0, 2.2, 1.6, 42, 70], orbit: [7.0, 2.5, 1.65, 40, -28],
+  push: [9.5, 2.6, 1.7, 40, 4], over: [6.0, 2.8, 1.8, 40, 24], prop: [3.6, 2.0, 1.2, 38, -8],
 };
 
 function placeAll(world, sh, t) {
@@ -69,7 +69,7 @@ function actor(world, a, O, t, sh) {
   c.group.position.set(O[0] + a.lx + Math.sin(ry) * d, 0, O[2] + a.lz + Math.cos(ry) * d);
   if (!c.look) c.group.rotation.set(0, ry, 0);
   const ex = a.expr || 'neutral'; // the three drawn-face moods have near equivalents on the built-in faces
-  c.setExpr(CAST[a.who] ? ex : { angry: 'stern', shocked: 'scared', crying: 'worried' }[ex] || ex);
+  c.setExpr(CAST[a.who] || c.card ? ex : { angry: 'stern', shocked: 'scared', crying: 'worried' }[ex] || ex);
   const gesture = does.find(x => ['point', 'beckon', 'hands_mouth', 'shrug', 'knock'].includes(x));
   const pose = { t, headTilt: 0.06 * Math.sin(t * 1.3 + (a.x || 0)) };
   if (moving) { pose.walk = (speed * (t - sh.t0) / 1.3) * Math.PI * 2 + 0.001; pose.lean = does.includes('run') ? 0.22 : 0.04; c.group.position.y = Math.abs(Math.sin(pose.walk)) * 0.06; }
@@ -193,7 +193,7 @@ export const SHOTS = TIMELINE.shots.map(sh => ({
         d = Math.max(d, Math.min(13, half / (Math.tan(fov * DEG / 2) * 0.5625)));
       }
     }
-    if (sh.set === 'room') d = Math.min(d, 5.2);
+    if (sh.set === 'room' && sh.cam !== 'close') { d = Math.min(d, 5.2); fov = 46; ty = Math.min(ty, 1.55); }
     const dur = sh.t1 - sh.t0, k = 0.35 * ss(0, 1, u) + 0.65 * u;
     // punch-in: a hard cut to a tighter framing inside longer shots keeps something changing every 1-1.5 s
     const punched = !prop && !crowded && dur > 2 && u > 0.55 && !['feet', 'push'].includes(sh.cam);
@@ -201,7 +201,7 @@ export const SHOTS = TIMELINE.shots.map(sh => ({
     const arrive = easeOut((t - sh.t0) / 0.33);                       // ~10 frames, fastest on the first
     const punch = punched ? easeOut((t - sh.t0 - 0.55 * dur) / 0.27) : 0; // ~8 frames
     let dist = d * (sh.cam === 'push' ? lerp(1, 0.48, k) : lerp(1.08, 0.9, k) + 0.14 * (1 - arrive));
-    dist *= 1 - 0.26 * punch; yaw *= 1 - 1.6 * punch; ty += 0.12 * punch;
+    dist *= 1 - (['medium', 'wide'].includes(sh.cam) ? 0.12 : 0.26) * punch; yaw *= 1 - 1.6 * punch; ty += 0.12 * punch;
     let yawR = (yaw + 6 * (1 - arrive)) * DEG + (sh.cam === 'orbit' ? 0.9 * k : 0.3 * (k - 0.5));
     const side = sh.cam === 'side' || sh.cam === 'over' ? 1 : 0;
     // a close-up on a cut-out face: step back and aim low, so the face sits above the caption and under the headline
@@ -215,6 +215,6 @@ export const SHOTS = TIMELINE.shots.map(sh => ({
     (sh.actors || []).forEach((a, n) => { if (who[n].look) { who[n].look(pos, FACE[a.face || 'cam']); actor(world, a, O, t, sh); who[n].look(pos, FACE[a.face || 'cam']); } });
     const i = TIMELINE.shots.indexOf(sh);
     return { pos, target, fov, roll: ((i % 2 ? 4.5 : -4.5) * (0.8 + 0.2 * k) + 3 * shake) * DEG, focus: Math.hypot(pos[0] - target[0], pos[1] - target[1], pos[2] - target[2]), aperture: sh.cam === 'close' ? 0.75 : ['wide', 'high'].includes(sh.cam) ? 0.12 : 0.5,
-      grade: sh.mode === 'warm' ? 'room' : sh.mode };
+      grade: ['dread', 'tension'].includes(sh.mood) && sh.mode === 'night' ? 'night_dark' : ['dread', 'tension'].includes(sh.mood) && sh.mode === 'warm' ? 'room_dark' : sh.mode === 'warm' ? 'room' : sh.mode };
   },
 }));

@@ -1,6 +1,8 @@
 // src/world.js (Agent C): the Punjab village set, sky, lights and modes. Everything built from code.
 import * as THREE from 'three';
 import { GLOW_LAYER, INK, rng, toonMat, TEX, makeChar, makeLantern, makeCharpai, makeFootprints, makeGlow, makeBeam } from './toon.js';
+import { Batch, at, col, lampMat, glow, ground as paving, house, houseRow, tree as plant, bunting, pot, clouds, hills, treeBelt, farTown, lampPost, bench, stall,
+  barrel, crate, hedge, bookshelf, frame, rug, chair, pendant, archway, setLook, LEAN_SETS } from './dressing.js';
 
 // ---------- small helpers ----------
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -252,7 +254,7 @@ export function makeQuiltBed() {
 // The whole interior, centred on its own origin: back wall (door + window) at z = -3.5.
 export function buildRoom() {
   const g = new THREE.Group(); g.name = 'room';
-  const wall = toonMat('#d9ac80', { map: TEX.plaster }), wall2 = toonMat('#c8946a', { map: TEX.mud }), floor = toonMat('#8a6450', { map: TEX.mud }), wood = toonMat('#6a4228', { map: TEX.wood }),
+  const wall = toonMat('#f4cc98', { map: TEX.plaster }), wall2 = toonMat('#eab488', { map: TEX.plaster }), floor = toonMat('#c48a62', { map: TEX.mud }), wood = toonMat('#6a4228', { map: TEX.wood }),
     dado = toonMat('#2f7a78', { map: TEX.plaster });
   const X0 = -3.4, X1 = 4.4, H = 4.4, BZ = -3.5, FZ = 4.6;
   const fl = mesh(planeUV(X1 - X0, FZ - BZ, 2), floor, (X0 + X1) / 2, 0, (FZ + BZ) / 2, g); fl.rotation.x = -Math.PI / 2; fl.castShadow = false;
@@ -270,15 +272,31 @@ export function buildRoom() {
   // what is outside the open door
   const out = new THREE.Mesh(new THREE.PlaneGeometry(4, 5), new THREE.MeshBasicMaterial({ color: '#0d1140', fog: false })); out.position.set(0.9, 2, BZ - 1.4); g.add(out);
   const win = makeMoonWindow(); win.group.position.set(-1.5, 2.12, BZ + 0.02); g.add(win.group);
-  const bed = makeQuiltBed(); bed.group.position.set(-0.2, 0, 1.6); bed.group.rotation.y = Math.PI / 2; g.add(bed.group);
-  const pots = makeClayPots(); pots.position.set(-2.8, 0, -2.8); g.add(pots);
-  const pots2 = makeClayPots(); pots2.position.set(3.4, 0, -2.9); pots2.rotation.y = 1; g.add(pots2);
+  const bed = makeQuiltBed(); bed.group.position.set(-2.55, 0, -1.4); g.add(bed.group); // along the left wall: nothing between the lens and the actor
+  const pots = makeClayPots(); pots.position.set(-0.9, 0, -3.1); pots.scale.setScalar(0.75); g.add(pots);
+  const pots2 = makeClayPots(); pots2.position.set(3.7, 0, -1.2); pots2.rotation.y = 1; g.add(pots2);
   const clock = makeWallClock(); clock.group.position.set(-0.55, 3.35, BZ + 0.18); g.add(clock.group);
   // lamp on a shelf
   mesh(boxUV(0.9, 0.08, 0.35, 0.5), wood, 2.55, 2.25, BZ + 0.28, g);
   const lamp = makeLantern(); lamp.group.position.set(2.5, 2.29, BZ + 0.3); lamp.setLit(0.28); lamp.light.visible = false; g.add(lamp.group);
   // a framed picture and a rope with cloth for wall interest
   mesh(boxUV(0.8, 0.6, 0.06, 0.5), wood, 2.9, 3.2, BZ + 0.14, g); mesh(new THREE.PlaneGeometry(0.66, 0.46), toonMat('#7ab0c8'), 2.9, 3.2, BZ + 0.18, g);
+  { // furnishings: curtains, rug, trunk, shelves, pictures, a hanging lamp
+    const b = new Batch(), teal = col('#2f8a8a'), brass = col('#f4c430');
+    for (const sx of [-2.14, -0.86]) for (let i = 0; i < 3; i++) b.ball(col('#e0485a'), sx + (i - 1) * 0.085, 2.08, BZ + 0.2 + (i % 2) * 0.03, 0.065, 0.78, 0.06);
+    b.cyl(brass, -1.5, 2.9, BZ + 0.22, 0.03, 0.03, 1.8, 8, Math.PI / 2);
+    rug(b, 0.3, -1.1, 3.4, 2.6, '#c8405a', '#f4c46a');
+    b.box(col('#3a6ab0'), 2.55, 0.36, BZ + 0.55, 1.15, 0.68, 0.65); b.box(col('#4a80c8'), 2.55, 0.76, BZ + 0.55, 1.2, 0.14, 0.7); for (const x of [2.15, 2.95]) b.box(brass, x, 0.42, BZ + 0.9, 0.09, 0.82, 0.03); b.ball(brass, 2.55, 0.66, BZ + 0.92, 0.07);
+    b.ball(col('#f4a020'), 2.3, 0.97, BZ + 0.5, 0.26, 0.14, 0.2); b.ball(col('#7ac843'), 2.8, 0.97, BZ + 0.52, 0.22, 0.13, 0.2);
+    for (const y of [3.75]) { b.box(col('#a8683a'), 2.55, y, BZ + 0.24, 2.3, 0.08, 0.34); for (let i = 0; i < 6; i++) { const x = 1.62 + i * 0.37, r = i % 2 ? 0.13 : 0.16; b.ball(col(i % 3 ? '#f0b848' : '#d8684a'), x, y + 0.04 + r, BZ + 0.24, r, r); b.cyl(col('#f0b848'), x, y + 0.08 + 2 * r, BZ + 0.24, r * 0.6, r * 0.45, 0.08, 12); } }
+    bookshelf(b, 3.75, BZ + 0.36, 0, 5);
+    frame(b, -2.75, 3.05, BZ + 0.1, 0.75, 0.6, 8); frame(b, 0.35, 3.72, BZ + 0.1, 0.5, 0.36, 3);
+    frame(b, X0 + 0.02, 2.5, -1.2, 1.2, 0.9, 6, Math.PI / 2); frame(b, X1 - 0.02, 2.6, -0.8, 1.3, 1, 9, -Math.PI / 2);
+    b.box(teal, X0 + 0.14, 3.4, -0.9, 0.24, 0.08, 2); for (let i = 0; i < 4; i++) b.ball(col(['#e04a48', '#3a78c8', '#f4b430', '#4aa858'][i]), X0 + 0.16, 3.6, -1.65 + i * 0.5, 0.12, 0.16);
+    chair(b, 3.6, 0.2, -Math.PI / 2 - 0.3); pot(b, 1.95, BZ + 0.5, 0.65, '#ffd23a');
+    pendant(b, g, 2.2, 3.55, -1.6, '#e8922c'); pendant(b, g, -2.2, 3.55, -1.6, '#3f8a96');
+    b.build(g);
+  }
   const warm = new THREE.PointLight('#ffae5a', 0, 11, 1.2); warm.position.set(2.3, 2.9, -1.6); g.add(warm);
   const blue = new THREE.PointLight('#6a90ff', 0, 8, 1.3); blue.position.set(-1.5, 2.3, -2.5); g.add(blue);
   const fill = new THREE.PointLight('#ffd0a0', 0, 10, 1.2); fill.position.set(1.2, 3.2, 2.6); g.add(fill);
@@ -316,11 +334,11 @@ export function makeVeil(color = '#77707e') {
 const C = c => new THREE.Color(c);
 const MODES = {
   night: {
-    hemiSky: C('#6a82e0'), hemiGround: C('#3a3270'), hemiI: 1.6,
-    moonC: C('#d6e0ff'), moonI: 2.2, rimC: C('#5fd0ff'), rimI: 0.8,
-    fogC: C('#3a4aa8'), fogD: 0.010,
-    skyTop: C('#070a2e'), skyMid: C('#16207a'), skyHor: C('#5a3a9a'), skyGlow: C('#e0709a'), glowK: 1.0,
-    win: 1, stars: 1, moon: 1, sun: 0, mbeam: 1, sil: C('#0e0c30'),
+    hemiSky: C('#5a78e0'), hemiGround: C('#382c78'), hemiI: 1.35,
+    moonC: C('#94acff'), moonI: 1.25, rimC: C('#5fd0ff'), rimI: 0.8,
+    fogC: C('#4a68c0'), fogD: 0.006,
+    skyTop: C('#10206a'), skyMid: C('#2448a8'), skyHor: C('#7890e0'), skyGlow: C('#c890e0'), glowK: 0.6,
+    win: 1, stars: 1, moon: 1, sun: 0, mbeam: 1, sil: C('#283070'), warmI: 7, blueI: 4, fillI: 5, warmC: C('#ffb868'),
   },
   red: {
     hemiSky: C('#5a1a5a'), hemiGround: C('#200818'), hemiI: 0.7,
@@ -346,15 +364,15 @@ const MODES = {
   golden: { // low sun behind the scene: peach horizon, orange key, violet-blue shadows (never brown)
     hemiSky: C('#8a86d8'), hemiGround: C('#5a4a80'), hemiI: 1.8,
     moonC: C('#ffb36b'), moonI: 3.2, rimC: C('#ffcf9e'), rimI: 1.3,
-    fogC: C('#e0a890'), fogD: 0.006,
-    skyTop: C('#4a5aa8'), skyMid: C('#c08a90'), skyHor: C('#ffd08a'), skyGlow: C('#ffb050'), glowK: 1.2,
+    fogC: C('#f0b898'), fogD: 0.005,
+    skyTop: C('#5a74c8'), skyMid: C('#e89a90'), skyHor: C('#ffd08a'), skyGlow: C('#ffb050'), glowK: 1.0,
     win: 0.3, stars: 0, moon: 0, sun: 1, mbeam: 0, sil: C('#4a3068'),
   },
   morning: {
-    hemiSky: C('#e0e8ff'), hemiGround: C('#7a86d0'), hemiI: 2.4,
-    moonC: C('#fff2cc'), moonI: 2.4, rimC: C('#ffb070'), rimI: 0.5,
-    fogC: C('#e6e0d8'), fogD: 0.005,
-    skyTop: C('#7aa8e8'), skyMid: C('#bcd2f0'), skyHor: C('#ffe0b0'), skyGlow: C('#ffc070'), glowK: 1.0,
+    hemiSky: C('#eaf2ff'), hemiGround: C('#9a90c0'), hemiI: 2.4,
+    moonC: C('#fff2cc'), moonI: 2.6, rimC: C('#ffb070'), rimI: 0.4,
+    fogC: C('#c4ddf6'), fogD: 0.004,
+    skyTop: C('#2a72d0'), skyMid: C('#58a2ec'), skyHor: C('#d4ecfc'), skyGlow: C('#fff0d0'), glowK: 0.3,
     win: 0, stars: 0, moon: 0, sun: 1, mbeam: 0, sil: C('#9aa4c8'),
   },
 };
@@ -365,12 +383,12 @@ export function buildWorld(scene) {
 
   // ---------- materials ----------
   const M = {
-    dirt: toonMat('#b29a8c', { map: TEX.dirt }),
+    dirt: toonMat('#f0c8a0', { map: TEX.dirt }),
     dirtDark: toonMat('#86706a', { map: TEX.dirt }),
-    mud: toonMat('#d6a878', { map: TEX.mud }),
-    mud2: toonMat('#c8946a', { map: TEX.mud }),
+    mud: toonMat('#f4c48c', { map: TEX.mud }),
+    mud2: toonMat('#f0a884', { map: TEX.mud }),
     mud3: toonMat('#e2bc92', { map: TEX.plaster }),
-    brick: toonMat('#c8684a', { map: TEX.brick }),
+    brick: toonMat('#e07452', { map: TEX.brick }),
     wood: toonMat('#a8683a', { map: TEX.wood }),
     woodTeal: toonMat('#2f8a8a', { map: TEX.wood }),
     woodBlue: toonMat('#3a5ab0', { map: TEX.wood }),
@@ -382,9 +400,9 @@ export function buildWorld(scene) {
     tank: toonMat('#26283a'),
     clay: toonMat('#c0603a'),
     clayDark: toonMat('#94452a'),
-    leaf: toonMat('#2c5a48'), leaf2: toonMat('#224a3c'), leaf3: toonMat('#3a7250'),
-    bark: toonMat('#4a3022', { map: TEX.wood }), barkDark: toonMat('#2e1f18'),
-    root: toonMat('#5a3e30'),
+    leaf: toonMat('#62bc44', { emissive: '#14300c' }), leaf2: toonMat('#4ca840', { emissive: '#102a0c' }), leaf3: toonMat('#7cd04c', { emissive: '#1a360c' }),
+    bark: toonMat('#b87c50', { map: TEX.wood, emissive: '#24140c' }), barkDark: toonMat('#946040', { emissive: '#1c100a' }),
+    root: toonMat('#8a6044'),
     hay: toonMat('#e0b050'),
     red: toonMat('#d02a2a'), yellow: toonMat('#f0c020'),
     sil: new THREE.MeshBasicMaterial({ color: '#0e0c30', fog: false }),
@@ -394,45 +412,18 @@ export function buildWorld(scene) {
   const winGlows = []; // sprites to dim with the mode
 
   // ---------- ground ----------
-  const ground = mesh(planeUV(400, 400, 4), M.field, 0, -0.01, 0, root); ground.rotation.x = -Math.PI / 2; ground.castShadow = false;
-  const lane = mesh(planeUV(6.4, 30, 2), M.dirt, 0, 0, -1.5, root); lane.rotation.x = -Math.PI / 2; lane.castShadow = false;
+  paving(root, 'grass', 400, 400, 0, 0, -0.01);
+  paving(root, 'cobble', 6.4, 30, 0, -1.5, 0.001);
   const clearing = mesh(new THREE.CircleGeometry(8.5, 48), M.dirt, 0, 0.002, -14, root); clearing.rotation.x = -Math.PI / 2; clearing.castShadow = false;
   { // scale the circle UVs so the dirt texture matches
     const uv = clearing.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 8, uv.getY(i) * 8);
   }
-  // back gardens behind the houses, dark dirt
-  for (const s of [-1, 1]) { const g = mesh(planeUV(14, 22, 3), M.dirtDark, s * 10, 0.001, 0, root); g.rotation.x = -Math.PI / 2; g.castShadow = false; }
   // open drain strip along the walls (nali) and wheel ruts
   for (const s of [-1, 1]) {
     const d = mesh(new THREE.PlaneGeometry(0.28, 16), M.metal, s * 2.62, 0.004, 3, root); d.rotation.x = -Math.PI / 2; d.castShadow = false;
-    const rt = mesh(new THREE.PlaneGeometry(0.08, 26), toonMat('#a08a7e', { map: TEX.dirt }), s * 0.75, 0.006, -1, root); rt.rotation.x = -Math.PI / 2; rt.castShadow = false;
   }
-  // pebbles and clods on the lane
-  {
-    const g = new THREE.IcosahedronGeometry(0.08, 0);
-    const im = new THREE.InstancedMesh(g, M.dirtDark, 120); const o = new THREE.Object3D();
-    for (let i = 0; i < 120; i++) {
-      o.position.set((R() - 0.5) * 5.6, 0.02, 12 - R() * 26); o.rotation.set(R() * 3, R() * 3, 0);
-      const s = 0.35 + R() * 0.6; o.scale.set(s, s * 0.5, s); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
-    }
-    im.receiveShadow = true; root.add(im);
-  }
-
   // ---------- lane walls and houses ----------
-  const windows = [];
   const doorsZ = { '-1': [10.2, 4.6, -1.2], '1': [9, 5.4, 0.6, -3.4] }; // gaps for doors (z centres)
-  function addWindow(parent, x, y, z, facing, w = 0.55, h = 0.6, lit = true) {
-    const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = facing; parent.add(g);
-    mesh(boxUV(w + 0.16, h + 0.16, 0.06, 0.5), M.woodBlue, 0, 0, 0.0, g);
-    const pane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), lit ? winMat : M.ink); pane.position.z = 0.035; g.add(pane);
-    // bars
-    for (let i = 1; i < 3; i++) mesh(new THREE.BoxGeometry(0.03, h, 0.03), M.ink, -w / 2 + (w * i) / 3, 0, 0.05, g);
-    if (lit) {
-      const gl = makeGlow('#ffb050', 1.9, 0.55); gl.position.z = 0.25; g.add(gl); winGlows.push(gl);
-      windows.push(g);
-    }
-    return g;
-  }
   function addDoor(parent, x, z, facing, mat = M.wood, w = 1.1, h = 2.0) {
     const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = facing; parent.add(g);
     mesh(boxUV(w + 0.3, h + 0.2, 0.12, 0.5), M.woodTeal, 0, (h + 0.2) / 2, 0, g); // frame
@@ -455,13 +446,13 @@ export function buildWorld(scene) {
     for (const [za, zb] of segs) {
       const L = za - zb; if (L <= 0.05) continue;
       const mat = R() < 0.5 ? M.mud : M.mud2;
-      mesh(boxUV(0.3, 2.3, L, 1.2), mat, s * 3, 1.15, (za + zb) / 2, root);
-      mesh(boxUV(0.42, 0.12, L + 0.04, 0.8), M.mud3, s * 3, 2.34, (za + zb) / 2, root); // coping
+      mesh(boxUV(0.3, 1.2, L, 1.2), mat, s * 3, 0.6, (za + zb) / 2, root); // low: the side camera looks over it
+      mesh(boxUV(0.42, 0.12, L + 0.04, 0.8), M.mud3, s * 3, 1.24, (za + zb) / 2, root); // coping
       // exposed brick patches where the plaster fell off
       const n = Math.max(1, Math.round(L / 2.2));
       for (let i = 0; i < n; i++) {
-        const pw = 0.5 + R() * 0.9, ph = 0.35 + R() * 0.6;
-        const pz = zb + 0.3 + R() * (L - 0.6), py = 0.4 + R() * 1.4;
+        const pw = 0.5 + R() * 0.9, ph = 0.3 + R() * 0.3;
+        const pz = zb + 0.3 + R() * (L - 0.6), py = 0.45 + R() * 0.4;
         const p = mesh(planeUV(pw, ph, 0.9), M.brick, xIn - s * 0.006, py, pz, root); p.rotation.y = face; p.castShadow = false;
       }
       // a damp darker band at the bottom of the wall
@@ -472,51 +463,17 @@ export function buildWorld(scene) {
       addDoor(root, s * 2.98, gz, face, R() < 0.5 ? M.wood : M.woodBlue);
       mesh(boxUV(0.34, 0.3, 1.6, 0.6), M.brick, s * 3, 2.2, gz, root);
     }
-    // houses behind the wall
-    let z = 11.5;
-    while (z > -5.5) {
-      const L = 3 + R() * 2.4, d = 4 + R() * 3, set = R() < 0.3 ? 2.2 : 0.25;
-      const h = 3.0 + R() * 1.5;
-      const x0 = 3.15 + set;
-      const zc = z - L / 2;
-      const hm = R() < 0.5 ? M.mud : (R() < 0.5 ? M.mud2 : M.plaster);
-      mesh(boxUV(d, h, L - 0.1, 1.5), hm, s * (x0 + d / 2), h / 2, zc, root);
-      mesh(boxUV(d + 0.1, 0.35, L, 1), M.mud3, s * (x0 + d / 2), h + 0.12, zc, root); // parapet slab
-      // windows above the wall line
-      const nw = L > 4 ? 2 : 1;
-      for (let i = 0; i < nw; i++) {
-        const wz = zc + (nw === 2 ? (i ? -1 : 1) * L * 0.22 : (R() - 0.5) * 0.8);
-        if (h > 2.9) addWindow(root, s * (x0 - 0.02), Math.min(h - 0.7, 2.95), wz, face, 0.5, 0.55, R() < 0.75);
-      }
-      // rooftop clutter: black water tank, antenna, a stood-up charpai, firewood
-      const r = R();
-      if (r < 0.45) {
-        const tnk = mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.8, 14), M.tank, s * (x0 + 1.2 + R() * 2), h + 0.7, zc + (R() - 0.5) * L * 0.5, root);
-        mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.08, 10), M.tank, 0, 0.44, 0, tnk);
-      } else if (r < 0.7) {
-        const ax = s * (x0 + 1 + R() * 2), az = zc;
-        mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.8, 5), M.ink, ax, h + 1.1, az, root);
-        mesh(new THREE.BoxGeometry(0.04, 0.04, 1.0), M.ink, ax, h + 1.8, az, root);
-        mesh(new THREE.BoxGeometry(0.04, 0.04, 0.7), M.ink, ax, h + 1.55, az, root);
-      } else {
-        const cp = makeCharpai(); cp.position.set(s * (x0 + 1.6), h + 0.3, zc); cp.rotation.set(0, R() * 3, 0); cp.scale.setScalar(0.9); root.add(cp);
-      }
-      // dung cakes (uplay) drying on some walls: little discs
-      if (R() < 0.4) for (let i = 0; i < 6; i++) {
-        const c = mesh(new THREE.CircleGeometry(0.12, 10), M.dirtDark, s * (x0 - 0.03), 1.4 + (i % 2) * 0.3, zc - 0.8 + i * 0.3, root);
-        c.rotation.y = face; c.castShadow = false;
-      }
-      z -= L;
+  }
+  { // painted houses behind the compound walls, bunting and pots along the lane
+    const b = new Batch();
+    for (const side of [-1, 1]) {
+      houseRow(b, side * 6.8, 2.5, side < 0 ? Math.PI / 2 : -Math.PI / 2, 19, side < 0 ? 1 : 4, { kinds: ['desi'], heights: [5.6, 5.6, 6.4], balcony: true });
+      for (const [z, h] of [[-8.6, 4.6], [13, 4.2], [1.6, 3.6]]) plant(b, side * (z === 1.6 ? 4.4 : 5.6), z, h, 'round', z + side * 9);
+      pot(b, side * 2.5, -4.7, 1, '#ffd23a'); pot(b, side * 2.55, 2.2, 0.8, '#ff6a8a');
+      for (const z of [-2.6, 7]) hedge(b, side * 2.72, z, 1.4, 0.55, Math.PI / 2);
     }
-    // a courtyard tree peeking over a set-back wall (small neem)
-    for (const tz of s < 0 ? [2.5] : [-1.5]) {
-      const tx = s * 5.5;
-      mesh(new THREE.CylinderGeometry(0.15, 0.22, 3.4, 8), M.bark, tx, 1.7, tz, root);
-      for (let i = 0; i < 5; i++) {
-        const b = mesh(new THREE.IcosahedronGeometry(1 + R() * 0.5, 1), [M.leaf, M.leaf2, M.leaf3][i % 3], tx + (R() - 0.5) * 1.6, 3.6 + R() * 1.0, tz + (R() - 0.5) * 1.6, root);
-        b.scale.y = 0.7;
-      }
-    }
+    bunting(b, [-5.1, 4.6, 0.5], [5.1, 4.4, -1.5], 0.6, 22); bunting(b, [-5.1, 4.3, -4.2], [5.1, 4.7, -3.6], 0.7, 22);
+    b.build(root);
   }
 
   // ---------- the elder's courtyard door (right side, z = 9) with a hanging lamp ----------
@@ -540,26 +497,27 @@ export function buildWorld(scene) {
   }
 
   // ---------- the charpai with hookah and pots ----------
-  const charpai = makeCharpai(); charpai.position.set(-1.6, 0, 7.5); charpai.rotation.y = Math.PI / 2; root.add(charpai); // 2 m along the lane
+  const corner = new THREE.Group(); corner.position.set(-0.1, 0, -10.3); root.add(corner); // up the lane, clear of the lens
+  const charpai = makeCharpai(); charpai.position.set(-1.6, 0, 7.5); charpai.rotation.y = Math.PI / 2; corner.add(charpai); // 2 m along the lane
   { // pillow + folded blanket
-    const pil = mesh(new THREE.CapsuleGeometry(0.12, 0.45, 4, 10), toonMat('#e85a8a'), -1.6, 0.64, 6.7, root); pil.rotation.z = Math.PI / 2;
-    mesh(boxUV(0.8, 0.1, 0.5, 0.5), toonMat('#3a6ad0', { map: TEX.weave }), -1.6, 0.62, 7.2, root);
+    const pil = mesh(new THREE.CapsuleGeometry(0.12, 0.45, 4, 10), toonMat('#e85a8a'), -1.6, 0.64, 6.7, corner); pil.rotation.z = Math.PI / 2;
+    mesh(boxUV(0.8, 0.1, 0.5, 0.5), toonMat('#3a6ad0', { map: TEX.weave }), -1.6, 0.62, 7.2, corner);
     // hookah (huqqa) next to the charpai
     const hx = -2.35, hz = 8.6;
-    mesh(new THREE.SphereGeometry(0.22, 14, 10), M.metal, hx, 0.22, hz, root);
-    mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.6, 8), M.wood, hx, 0.7, hz, root);
-    mesh(new THREE.CylinderGeometry(0.12, 0.06, 0.14, 10), M.clay, hx, 1.06, hz, root);
-    const pipe = tube([V(hx + 0.1, 0.4, hz), V(hx + 0.5, 0.25, hz - 0.2), V(hx + 0.75, 0.58, hz - 0.5)], 0.02, toonMat('#b03a2a'), 12, 5); root.add(pipe);
+    mesh(new THREE.SphereGeometry(0.22, 14, 10), M.metal, hx, 0.22, hz, corner);
+    mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.6, 8), M.wood, hx, 0.7, hz, corner);
+    mesh(new THREE.CylinderGeometry(0.12, 0.06, 0.14, 10), M.clay, hx, 1.06, hz, corner);
+    const pipe = tube([V(hx + 0.1, 0.4, hz), V(hx + 0.5, 0.25, hz - 0.2), V(hx + 0.75, 0.58, hz - 0.5)], 0.02, toonMat('#b03a2a'), 12, 5); corner.add(pipe);
     // a ghara (clay water pot) on a wooden stand
-    mesh(new THREE.SphereGeometry(0.26, 14, 10), M.clay, -2.45, 0.62, 6.2, root).scale.y = 0.9;
-    mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.12, 10), M.clayDark, -2.45, 0.9, 6.2, root);
-    mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.35, 4, 1, true), M.wood, -2.45, 0.18, 6.2, root);
-    mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.04, 10), M.wood, -2.45, 0.37, 6.2, root);
+    mesh(new THREE.SphereGeometry(0.26, 14, 10), M.clay, -2.45, 0.62, 6.2, corner).scale.y = 0.9;
+    mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.12, 10), M.clayDark, -2.45, 0.9, 6.2, corner);
+    mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.35, 4, 1, true), M.wood, -2.45, 0.18, 6.2, corner);
+    mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.04, 10), M.wood, -2.45, 0.37, 6.2, corner);
   }
 
   // ---------- hand pump and clay pots ----------
   {
-    const px = 2.25, pz = 3.4;
+    const px = 2.25, pz = -2.6; // clear of the side camera
     mesh(boxUV(0.9, 0.12, 0.9, 0.5), toonMat('#b8b0a0'), px, 0.06, pz, root);
     mesh(new THREE.CylinderGeometry(0.07, 0.09, 1.0, 10), toonMat('#3a7a5a'), px, 0.6, pz, root);
     mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.3, 10), toonMat('#3a7a5a'), px, 1.15, pz, root);
@@ -648,11 +606,11 @@ export function buildWorld(scene) {
     const leafMats = [M.leaf, M.leaf2, M.leaf3];
     const canopyGeo = new THREE.IcosahedronGeometry(1, 2);
     for (let i = 0; i < 70; i++) {
-      const a = tr() * Math.PI * 2, rMax = Math.sin(a) > 0 ? lerp(7.2, 4.6, Math.sin(a)) : 7.2, r = Math.sqrt(tr()) * rMax;
-      const y = 5.4 + tr() * 3.0 + (1 - r / 7.2) * 1.2;
+      const a = tr() * Math.PI * 2, rMax = Math.sin(a) > 0 ? lerp(5.8, 3.2, Math.sin(a)) : 6.4, r = Math.sqrt(tr()) * rMax;
+      const y = 6.3 + tr() * 2.6 + (1 - r / 7.2) * 1.2;
       const s = 1.4 + tr() * 1.4;
       const b = mesh(canopyGeo, leafMats[i % 3], Math.cos(a) * r, y, Math.sin(a) * r, tree);
-      b.scale.set(s * 1.25, s * 0.62, s * 1.25); b.rotation.y = tr() * 3;
+      b.scale.set(s * 1.1, s * 0.62, s * 1.1); b.rotation.y = tr() * 3; b.castShadow = false; // open shade: actors stay bright under it
     }
     // hanging aerial roots
     for (let i = 0; i < 60; i++) {
@@ -726,24 +684,29 @@ export function buildWorld(scene) {
     im.receiveShadow = true; root.add(im);
   }
   // fields to the sides of the village too (beyond the houses)
-  // distant tree silhouettes, a far village and a mosque
+  // the far town: rows of painted houses, puffy trees, a mosque and green hills all round, under painted clouds
   {
-    const sr = rng(99);
-    for (let i = 0; i < 46; i++) {
-      const a = -Math.PI / 2 + (sr() - 0.5) * Math.PI * 1.3; // mostly toward -z
-      const d = 38 + sr() * 70;
-      const x = Math.cos(a) * d, z = Math.sin(a) * d;
-      const s = 2 + sr() * 3.5;
-      mesh(new THREE.CylinderGeometry(0.2 * s, 0.3 * s, 2.5 * s, 6), M.sil, x, 1.25 * s, z, root).castShadow = false;
-      for (let k = 0; k < 3; k++) mesh(new THREE.IcosahedronGeometry(s * (0.9 + sr() * 0.5), 1), M.sil, x + (sr() - 0.5) * s, 2.6 * s + sr() * s, z + (sr() - 0.5) * s, root).castShadow = false;
+    const b = new Batch();
+    houseRow(b, 0, -34, 0, 46, 2, { heights: [5.6, 5.6, 8.4], kinds: ['desi', 'desi', 'gable'] });
+    for (const side of [-1, 1]) {
+      houseRow(b, side * 14.5, -13, side < 0 ? Math.PI / 2 : -Math.PI / 2, 17, side < 0 ? 6 : 3, { kinds: ['desi'], heights: [5.6, 5.6], balcony: true });
+      for (const [x, z, h] of [[9.5, -20, 4.6], [11, -6.5, 4], [8, -27, 3.8], [17, -25, 5.5], [19, 2, 5], [13, 8, 4.4]]) plant(b, side * x, z, h, h > 5 ? 'tall' : 'round', x * z * side);
     }
-    // far village rooftops
-    for (let i = 0; i < 16; i++) mesh(new THREE.BoxGeometry(5 + sr() * 6, 3 + sr() * 4, 4), M.sil, -70 + i * 9 + sr() * 3, 2, -95 - sr() * 10, root).castShadow = false;
-    // mosque: dome + two minarets far left
-    mesh(new THREE.SphereGeometry(4, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), M.sil, -32, 6, -100, root);
-    mesh(new THREE.BoxGeometry(9, 6, 7), M.sil, -32, 3, -100, root);
-    for (const dx of [-6, 6]) { mesh(new THREE.CylinderGeometry(0.6, 0.8, 16, 8), M.sil, -32 + dx, 8, -100, root); mesh(new THREE.ConeGeometry(0.9, 2, 8), M.sil, -32 + dx, 17, -100, root); }
+    treeBelt(b, -46, 3, { span: 80, n: 30, h0: 4, h1: 8 });
+    // mosque: white walls, green domes and two minarets
+    const white = col('#f8f0e0'), dome = col('#3aa880'), gold = col('#f4c430');
+    b.box(white, -13, 4, -52, 10, 8, 6); b.cyl(white, -13, 8.5, -52, 3, 3, 1, 24); b.ball(dome, -13, 9, -52, 3.1, 3.5, 3.1); b.cone(gold, -13, 13, -52, 0.2, 1.4, 8);
+    for (const x of [-19.4, -6.6]) { b.cyl(white, x, 7, -51, 0.55, 0.75, 14, 14); b.cyl(gold, x, 11, -51, 0.9, 0.9, 0.35, 14); b.ball(dome, x, 14.2, -51, 0.8, 1); }
+    archway(b, -13, -48.9, 2.6, 5, '#f4c430', '#3a5890');
+    hills(b, -70, ['#7cc25a', '#63ad62', '#92cc66'], 9);
+    b.build(root, false);
+    clouds(root, 1);
   }
+  // everything built so far is the village; it steps aside while one of the lean sets is on screen
+  const village = new THREE.Group(); village.name = 'village';
+  for (const o of [...root.children]) village.add(o);
+  Object.defineProperty(village, 'visible', { get: () => !LEAN_SETS.some(set => set.visible && set.parent), set: () => {} });
+  root.add(village);
 
   // ---------- sky dome, moon and stars ----------
   const skyU = {
@@ -811,14 +774,14 @@ export function buildWorld(scene) {
   scene.fog = new THREE.FogExp2('#1d2160', 0.03);
 
   // ---------- light beams ----------
-  const moonBeam = placeBeam(makeBeam('#b8c4ff', 0.5, 1.5, 10, 0.36), [1.6, 9.5, -12.5], [0, 0, -10.8]);
+  const moonBeam = placeBeam(makeBeam('#b8c4ff', 0.5, 1.5, 10, 0.2), [1.6, 9.5, -12.5], [0, 0, -10.8]);
   root.add(moonBeam);
   const sunBeams = new THREE.Group(); root.add(sunBeams);
   {
     const sb = rng(31);
     for (let i = 0; i < 6; i++) {
       const z = -5 - i * 1.9 + sb() * 0.6, x = -4 + sb() * 2;
-      sunBeams.add(placeBeam(makeBeam('#ffd23a', 0.35 + sb() * 0.3, 0.9 + sb() * 0.5, 12, 0.07), [x + 9, 11, z + 2.5], [x - 1, 0, z]));
+      sunBeams.add(placeBeam(makeBeam('#ffd23a', 0.35 + sb() * 0.3, 0.9 + sb() * 0.5, 12, 0.025), [x + 9, 11, z + 2.5], [x - 1, 0, z]));
     }
   }
 
@@ -852,6 +815,7 @@ export function buildWorld(scene) {
     if (!MODES[mode]) mode = 'night';
     k = Math.min(1, Math.max(0, k));
     curMode = mode; curK = k;
+    setLook(mode);
     hemi.color.copy(mixC('hemiSky', mode, k)); hemi.groundColor.copy(mixC('hemiGround', mode, k)); hemi.intensity = mixN('hemiI', mode, k);
     moonLight.color.copy(mixC('moonC', mode, k)); moonLight.intensity = mixN('moonI', mode, k);
     rimLight.color.copy(mixC('rimC', mode, k)); rimLight.intensity = mixN('rimI', mode, k);
@@ -914,13 +878,13 @@ export function buildWorld(scene) {
     footprints.visible = false;
     for (const w of ALL_WIRES) w.visible = false; // overhead wires kept off so nothing crosses the lens
     leaves.group.visible = false; veil.visible = false; houseDoor.visible = false;
-    room.group.visible = false; room.door.setOpen(0); room.door.setBolt(1); room.door.setShake(0); room.win.setShadow(0); room.bed.sit(0); room.bed.feet.visible = true;
+    room.group.visible = false; room.door.setOpen(0); room.door.setBolt(1); room.door.setShake(0); room.win.setShadow(0); room.bed.sit(0); room.bed.feet.visible = false;
   }
 
   const world = {
     root, chars, room, houseDoor, leaves, veil, dim, ORIGIN, moonBeam, lantern, lanternDropped, footprints, setMode, hideAll, treeWires: ALL_WIRES,
     // extras for shots.js (not in the contract, harmless to others)
-    charpaiTop: V(-1.6, 0.55, 7.5), lanternSpot: V(-1.45, 0.55, 8.05), tree: V(0, 0, -14), churailSpot: V(0, 0, -10.8),
+    charpaiTop: V(-1.7, 0.55, -2.8), lanternSpot: V(-1.55, 0.55, -2.25), tree: V(0, 0, -14), churailSpot: V(0, 0, -10.8),
     droppedSpot: V(0.45, 0, -5.9), moonDir,
     get mode() { return curMode; }, get modeK() { return curK; },
   };
