@@ -35,7 +35,7 @@ function placeAll(world, sh, t) {
   world.hideAll();
   for (const h of Object.values(held)) h.visible = false;
   const mode = sh.mode;
-  world.setMode(mode === 'day' ? 'morning' : mode === 'warm' ? 'room' : mode, 1);
+  world.setMode(mode === 'day' ? 'morning' : mode === 'warm' || (mode === 'golden' && sh.set === 'room') ? 'room' : mode, 1);
   world.moonBeam.visible = sh.set === 'tree';
   for (const s of Object.values(extra)) s.visible = false;
   for (const a of Object.values(atmos)) a.obj.visible = false;
@@ -197,20 +197,24 @@ export const SHOTS = TIMELINE.shots.map(sh => ({
     const dur = sh.t1 - sh.t0, k = 0.35 * ss(0, 1, u) + 0.65 * u;
     // punch-in: a hard cut to a tighter framing inside longer shots keeps something changing every 1-1.5 s
     const punched = !prop && !crowded && dur > 2 && u > 0.55 && !['feet', 'push'].includes(sh.cam);
-    let dist = d * (sh.cam === 'push' ? lerp(1, 0.48, k) : lerp(1.16, 0.86, k));
-    if (punched) { dist *= 0.74; yaw *= -0.6; ty += 0.12; }
-    let yawR = yaw * DEG + (sh.cam === 'orbit' ? 0.9 * k : 0.3 * (k - 0.5));
+    const easeOut = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+    const arrive = easeOut((t - sh.t0) / 0.33);                       // ~10 frames, fastest on the first
+    const punch = punched ? easeOut((t - sh.t0 - 0.55 * dur) / 0.27) : 0; // ~8 frames
+    let dist = d * (sh.cam === 'push' ? lerp(1, 0.48, k) : lerp(1.08, 0.9, k) + 0.14 * (1 - arrive));
+    dist *= 1 - 0.26 * punch; yaw *= 1 - 1.6 * punch; ty += 0.12 * punch;
+    let yawR = (yaw + 6 * (1 - arrive)) * DEG + (sh.cam === 'orbit' ? 0.9 * k : 0.3 * (k - 0.5));
     const side = sh.cam === 'side' || sh.cam === 'over' ? 1 : 0;
     // a close-up on a cut-out face: step back and aim low, so the face sits above the caption and under the headline
     if (sh.cam === 'close' && !prop && who[fi]?.look) { dist *= 1.25; ty -= 0.5; cy -= 0.5; }
     const target = [midX ?? focusObj[0], ty, focusObj[2]];
     let pos = [target[0] + Math.sin(yawR) * dist, lerp(cy, cy + 0.12, side ? 0 : k), target[2] + Math.cos(yawR) * dist];
-    const shake = (sh.fx || []).includes('shake') ? Math.exp(-6 * Math.max(0, t - sh.t0)) * Math.sin(t * 60) : 0;
-    pos = [pos[0] + 0.12 * shake + 0.025 * Math.sin(t * 2.3), pos[1] + 0.08 * shake + 0.018 * Math.sin(t * 3.1), pos[2]];
+    const kf = Math.floor((t - sh.t0) * 30 + 1e-6);
+    const shake = (sh.fx || []).some(f => f === 'shake' || f === 'impact') && kf >= 0 && kf < 7 ? (1 - kf / 7) * (kf % 2 ? -1 : 1) : 0;
+    pos = [pos[0] + 0.18 * shake, pos[1] + 0.09 * shake, pos[2]];
     // cut-out characters turn to the camera once it is placed, then re-take their pose for that view
     (sh.actors || []).forEach((a, n) => { if (who[n].look) { who[n].look(pos, FACE[a.face || 'cam']); actor(world, a, O, t, sh); who[n].look(pos, FACE[a.face || 'cam']); } });
     const i = TIMELINE.shots.indexOf(sh);
-    return { pos, target, fov, roll: (i % 2 ? 3 : -3) * DEG * (0.6 + 0.4 * k), focus: Math.hypot(pos[0] - target[0], pos[1] - target[1], pos[2] - target[2]), aperture: 0.4,
+    return { pos, target, fov, roll: ((i % 2 ? 4.5 : -4.5) * (0.8 + 0.2 * k) + 3 * shake) * DEG, focus: Math.hypot(pos[0] - target[0], pos[1] - target[1], pos[2] - target[2]), aperture: sh.cam === 'close' ? 0.75 : ['wide', 'high'].includes(sh.cam) ? 0.12 : 0.5,
       grade: sh.mode === 'warm' ? 'room' : sh.mode };
   },
 }));

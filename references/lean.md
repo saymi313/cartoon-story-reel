@@ -145,7 +145,7 @@ English: `"lang": "en"`, a voice such as `am_onyx`, no `tts`.
 | Field | Values |
 |---|---|
 | set | village, tree (peepal), room (night house), city, street, office, classroom, palace, fort, desert, mountains, sea, space, graveyard, stadium, lockerroom pressroom tunnel boardroom training podium pitch fans (football.md) |
-| mode | night, day, red, warm (room) |
+| mode | night, day, golden (sunset, backlit), red, warm (room) |
 | cam | close, medium, wide, low, high, feet, side, orbit, push, over, prop. `on` = the actor or prop it frames |
 | who | ali (young man), elder, churail, ammi (mother), dadi (grandmother), bhai (little brother), villagerA, villagerB |
 | expr | neutral happy stern scared terrified grin worried blank sleep smile_evil relieved |

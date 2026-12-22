@@ -11,7 +11,7 @@ const EXPR = 'neutral happy stern scared terrified grin worried blank sleep smil
 const DO = 'walk run talk point beckon hands_mouth shrug knock react armsUp lookDown lantern turn backfeet sit leanin'.split(' ');
 const PROPS = 'sign chest coins crown globe book desk phone clock pillar rock grave crate tree map car house building lift door bed button box bulb sun moon money chair football trophy goal crest flag item'.split(' ');
 const MOVES = 'fly fall rise left right enter tip spin shake pop vanish grow open'.split(' ');
-const MODES = 'night day red warm'.split(' ');
+const MODES = 'night day red warm golden'.split(' ');
 const ATMOS = 'dust fireflies rain snow embers'.split(' ');
 const MOODS = 'calm tension chase sad wonder dread triumph'.split(' ');
 const errs = [];
@@ -55,7 +55,8 @@ const vw = JSON.parse(fs.readFileSync('audio/vo.words.json', 'utf8'));
 // day or night comes from the script when the reel file does not say; night words win ("din mein raat")
 const NIGHT = /\b(raat|night|midnight|tonight|andhera|andhere|andheri|chaand|moonlight|shaam|evening|dark|darkness)\b/i;
 const DAY = /\b(subah|dopahar|dhoop|morning|noon|afternoon|sunrise|sunlight|sunny|daytime|din mein|din ke)\b/i;
-const timeOf = text => (NIGHT.test(text) ? 'night' : DAY.test(text) ? 'day' : null);
+const GOLD = /\b(sunset|sunsets|golden hour|maghrib|dhalti shaam|suraj doob\w*)\b/i;
+const timeOf = text => (GOLD.test(text) ? 'golden' : NIGHT.test(text) ? 'night' : DAY.test(text) ? 'day' : null);
 const spooky = reel.lines.some(l => NIGHT.test(l.text) || (l.shots || []).some(s => ['dread', 'tension'].includes(s.mood)));
 const captions = [], shots = [], flashes = [];
 let prev = { set: 'village', mode: spooky ? 'night' : 'day', cam: 'medium', mood: 'calm' };

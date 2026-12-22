@@ -343,6 +343,13 @@ const MODES = {
     skyTop: C('#0c0218'), skyMid: C('#3a0a3a'), skyHor: C('#a01a3a'), skyGlow: C('#ff3a4a'), glowK: 1.2,
     win: 0, stars: 0, moon: 0, sun: 0, mbeam: 0, sil: C('#16051a'), warmI: 6, blueI: 6, fillI: 3, warmC: C('#ffb0a0'),
   },
+  golden: { // low sun behind the scene: peach horizon, orange key, violet-blue shadows (never brown)
+    hemiSky: C('#8a86d8'), hemiGround: C('#5a4a80'), hemiI: 1.8,
+    moonC: C('#ffb36b'), moonI: 3.2, rimC: C('#ffcf9e'), rimI: 1.3,
+    fogC: C('#e0a890'), fogD: 0.006,
+    skyTop: C('#4a5aa8'), skyMid: C('#c08a90'), skyHor: C('#ffd08a'), skyGlow: C('#ffb050'), glowK: 1.2,
+    win: 0.3, stars: 0, moon: 0, sun: 1, mbeam: 0, sil: C('#4a3068'),
+  },
   morning: {
     hemiSky: C('#e0e8ff'), hemiGround: C('#7a86d0'), hemiI: 2.4,
     moonC: C('#fff2cc'), moonI: 2.4, rimC: C('#ffb070'), rimI: 0.5,
@@ -853,6 +860,7 @@ export function buildWorld(scene) {
     skyU.uHor.value.copy(mixC('skyHor', mode, k)); skyU.uGlow.value.copy(mixC('skyGlow', mode, k)); skyU.uGlowK.value = mixN('glowK', mode, k);
     // morning sun comes from the east (+x), low; night moonlight from the moon side (-z)
     if (mode === 'morning') { moonLight.position.set(lerp(-11, 22, k), lerp(16, 12, k), lerp(-22, -2, k)); }
+    else if (mode === 'golden') { moonLight.position.set(6, 6, -20); } // backlit low sun
     else { moonLight.position.set(-11, 16, -22); }
     const L = room.lights, rv = (key) => lerp(MODES[base][key] || 0, MODES[mode][key] || 0, k);
     L.warm.intensity = rv('warmI'); L.blue.intensity = rv('blueI'); L.fill.intensity = rv('fillI');
